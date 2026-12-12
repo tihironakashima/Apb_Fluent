@@ -1,2 +1,9 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Arquivos ANSYS em texto, mas grandes: sem diff linha a linha
+*.cas -diff
+*.cas.gz binary
+*.msh -diff
+*.step -diff
+legacy/APB_Desacoplado/comum/agua_TP.csv -diff
+# Scripts Windows com CRLF
+*.cmd text eol=crlf
+*.jou text eol=lf

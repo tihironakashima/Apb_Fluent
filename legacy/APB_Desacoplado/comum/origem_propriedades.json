@@ -1,0 +1,9 @@
+{
+  "CoolProp": "8.1.0",
+  "agua": "HEOS::Water (IAPWS-95)",
+  "ar_APB": "ideal, R=287.05 J/(kg K)",
+  "alpha0": "fracao volumetrica no estado T0 e P0 ja pressurizado",
+  "referencia_EG": "volume a 20 C; rho EG puro=1113.5 kg/m3",
+  "pressao": "Pa absolutos; tabela liquida sem gelo/cavitacao",
+  "deformacao": "volume rigido nesta versao"
+}

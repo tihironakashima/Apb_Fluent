@@ -1,0 +1,142 @@
+/* APB desacoplado: agua HEOS tabelada + ar ideal, composicao massica fixa.
+   Apenas pos-processa T: NAO escreve C_P, C_R, C_H ou propriedades do solver.
+   Volume rigido, pressao uniforme por anular, sem gelo/dissolucao/cavitacao.
+   @CONFIG@ e substituido automaticamente pelo preparador. */
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#ifndef APB_CORE_ONLY
+#include "udf.h"
+#if RP_HOST || RP_NODE
+#error APB_desacoplado_esta_versao_requer_Fluent_SERIAL
+#endif
+#endif
+
+@CONFIG@
+
+#define APB_R_AIR 287.05
+#define APB_PI 3.14159265358979323846
+#define APB_INVALID -1.0
+typedef struct { double v,t,u; int it; } APBCell;
+typedef struct { double p,alpha,err,tmean,tmin,tmax; int status; } APBResult;
+static int apb_nt=0,apb_np=0;
+static double *apb_ts=NULL,*apb_ps=NULL,*apb_rhos=NULL;
+static const int apb_ids[3]={34,35,36};
+
+static int apb_bracket(const double *x,int n,double value)
+{
+    int lo=0,hi=n-1,mid;
+    while(hi-lo>1){mid=(hi+lo)/2;if(value<x[mid])hi=mid;else lo=mid;}
+    return lo;
+}
+
+static int apb_load(void)
+{
+    FILE *f;char line[1024];int i,j,n,nt,np;double t,p,rho,cp,mu,k;
+    double *ts,*ps,*rs;
+    if(apb_nt)return 1;
+    f=fopen(APB_TABLE_PATH,"r");
+    if(!f)return 0;
+    if(!fgets(line,sizeof(line),f) || sscanf(line,"#APB_WATER_V1,%d,%d",&nt,&np)!=2 ||
+       nt<2 || nt>2048 || np<2 || np>2048){fclose(f);return 0;}
+    ts=(double*)malloc(nt*sizeof(double));ps=(double*)malloc(np*sizeof(double));
+    rs=(double*)malloc((size_t)nt*np*sizeof(double));
+    if(!ts || !ps || !rs){free(ts);free(ps);free(rs);fclose(f);return 0;}
+    if(!fgets(line,sizeof(line),f) || !fgets(line,sizeof(line),f))goto bad;
+    for(i=0;i<nt;i++)for(j=0;j<np;j++){
+        if(!fgets(line,sizeof(line),f))goto bad;
+        n=sscanf(line,"%lf,%lf,%lf,%lf,%lf,%lf",&t,&p,&rho,&cp,&mu,&k);
+        if(n!=6 || !(rho>0.) || !(t>0.) || !(p>0.))goto bad;
+        if(j==0)ts[i]=t;else if(t!=ts[i])goto bad;
+        if(i==0)ps[j]=p;else if(p!=ps[j])goto bad;
+        rs[(size_t)i*np+j]=rho;
+    }
+    for(i=1;i<nt;i++)if(ts[i]<=ts[i-1])goto bad;
+    for(j=1;j<np;j++)if(ps[j]<=ps[j-1])goto bad;
+    for(i=0;i<nt;i++)for(j=1;j<np;j++)
+        if(rs[(size_t)i*np+j]<=rs[(size_t)i*np+j-1])goto bad;
+    fclose(f);apb_nt=nt;apb_np=np;apb_ts=ts;apb_ps=ps;apb_rhos=rs;
+    return 1;
+bad:
+    free(ts);free(ps);free(rs);fclose(f);return 0;
+}
+
+static double apb_water_at(int it,double u,int j,double w)
+{
+    const double *a=&apb_rhos[(size_t)it*apb_np+j];
+    const double *b=&apb_rhos[(size_t)(it+1)*apb_np+j];
+    return (1.-u)*((1.-w)*a[0]+w*a[1])+u*((1.-w)*b[0]+w*b[1]);
+}
+
+static double apb_water(double t,double p)
+{
+    int i,j;double u,w;
+    if(!(t>=apb_ts[0] && t<=apb_ts[apb_nt-1] &&
+         p>=apb_ps[0] && p<=apb_ps[apb_np-1]))return APB_INVALID;
+    i=apb_bracket(apb_ts,apb_nt,t);j=apb_bracket(apb_ps,apb_np,p);
+    u=(t-apb_ts[i])/(apb_ts[i+1]-apb_ts[i]);
+    w=(p-apb_ps[j])/(apb_ps[j+1]-apb_ps[j]);
+    return apb_water_at(i,u,j,w);
+}
+
+static double apb_gas_mass(double rho_water)
+{
+    double ra=APB_P0/(APB_R_AIR*APB_T0);
+    return APB_ALPHA0*ra/((1.-APB_ALPHA0)*rho_water+APB_ALPHA0*ra);
+}
+
+static double apb_mass(const APBCell *cells,int n,double p,double yg,double *alpha)
+{
+    int q,j;double w,m=0.,av=0.,rw,vmix,rho,ag;
+    j=apb_bracket(apb_ps,apb_np,p);w=(p-apb_ps[j])/(apb_ps[j+1]-apb_ps[j]);
+    for(q=0;q<n;q++){
+        rw=apb_water_at(cells[q].it,cells[q].u,j,w);
+        vmix=(1.-yg)/rw+yg*APB_R_AIR*cells[q].t/p;
+        rho=1./vmix;ag=yg*APB_R_AIR*cells[q].t/p/vmix;
+        m+=rho*cells[q].v;av+=ag*cells[q].v;
+    }
+    if(alpha)*alpha=av;
+    return m;
+}
+
+/* Return codes: 0 valid, 1 T outside liquid table/NaN, 2 no pressure root
+   in liquid table, 3 bad table/initial state, 4 empty/invalid cell volume.
+   Invalid prediction NEVER replaces the solver pressure or stops energy. */
+static APBResult apb_solve(APBCell *cells,int n)
+{
+    APBResult out;int q,it,step;double vol=0.,vt=0.,rw0,yg,rho0,m0;
+    double lo,hi,p=0.,ml,mh,m=0.,a=0.;
+    out.p=APB_INVALID;out.alpha=APB_INVALID;out.err=APB_INVALID;
+    out.tmean=0.;out.tmin=1.e99;out.tmax=-1.e99;out.status=0;
+    if(!apb_load()){out.status=3;return out;}
+    for(q=0;q<n;q++){
+        if(!(cells[q].v>0. && cells[q].v<1.e99)){out.status=4;return out;}
+        vol+=cells[q].v;vt+=cells[q].v*cells[q].t;
+        if(cells[q].t<out.tmin)out.tmin=cells[q].t;
+        if(cells[q].t>out.tmax)out.tmax=cells[q].t;
+        if(!(cells[q].t>=apb_ts[0] && cells[q].t<=apb_ts[apb_nt-1]))out.status=1;
+    }
+    if(!(vol>0.)){out.status=4;return out;}
+    out.tmean=vt/vol;
+    if(out.status)return out;
+    rw0=apb_water(APB_T0,APB_P0);
+    if(rw0<=0.){out.status=3;return out;}
+    yg=apb_gas_mass(rw0);
+    rho0=(1.-APB_ALPHA0)*rw0+APB_ALPHA0*APB_P0/(APB_R_AIR*APB_T0);
+    m0=rho0*vol;
+    for(q=0;q<n;q++){
+        it=apb_bracket(apb_ts,apb_nt,cells[q].t);cells[q].it=it;
+        cells[q].u=(cells[q].t-apb_ts[it])/(apb_ts[it+1]-apb_ts[it]);
+    }
+    lo=apb_ps[0];hi=apb_ps[apb_np-1];
+    ml=apb_mass(cells,n,lo,yg,NULL);mh=apb_mass(cells,n,hi,yg,NULL);
+    if(ml>m0*(1.+1.e-12) || mh<m0*(1.-1.e-12)){out.status=2;return out;}
+    for(step=0;step<64;step++){
+        p=.5*(lo+hi);m=apb_mass(cells,n,p,yg,&a);
+        if(m>m0)hi=p;else lo=p;
+        if(fabs(m/m0-1.)<1.e-12 || hi-lo<.001)break;
+    }
+    out.p=p;out.alpha=a/vol;out.err=m/m0-1.;
+    return out;
+}

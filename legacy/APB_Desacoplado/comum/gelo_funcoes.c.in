@@ -1,0 +1,74 @@
+#define TS 273.05
+#define TL 273.25
+#define EDGE 0.01
+#define RHO_REF 998.206
+#define GRAVITY_X 9.81
+#define MUSHY 1.0e5
+static int apb_ice_x_seen[3]={0,0,0},apb_ice_y_seen[3]={0,0,0};
+
+static void apb_reset_ice_sources(void)
+{
+    int i;
+    for(i=0;i<3;i++){apb_ice_x_seen[i]=0;apb_ice_y_seen[i]=0;}
+}
+
+static void apb_check_ice_sources(void)
+{
+    int i;
+    for(i=0;i<3;i++)if(!apb_ice_x_seen[i] || !apb_ice_y_seen[i])
+        Error("APB GELO: fontes gelo_x/gelo_y nao foram executadas na zona %d. "
+              "Confira Source Terms nos tres anulares antes de continuar.\n",34+i);
+}
+
+/* Integral of the normalized trapezoidal latent-cp peak in the CAS.
+   It is zero below TS and one above TL; consistent with the latent energy
+   333550 J/kg integrated by the native piecewise-linear cp table. */
+static real apb_liquid_fraction(real t)
+{
+    real x=t-TS, width=TL-TS;
+    if(x<=0.0)return 0.0;
+    if(x>=width)return 1.0;
+    if(x<EDGE)return x*x/(2.0*EDGE*(width-EDGE));
+    if(x>width-EDGE)return 1.0-(width-x)*(width-x)/(2.0*EDGE*(width-EDGE));
+    return (x-EDGE/2.0)/(width-EDGE);
+}
+
+static real water_density(real t)
+{
+    real c=t-273.15;
+    if(c<0.0)c=0.0;
+    if(c>40.0)c=40.0;
+    /* UNESCO freshwater polynomial, 0..40 C. Captures the 4 C maximum.
+       Used for buoyancy only, not for mass/volume changes of freezing. */
+    return 999.842594+c*(0.06793952+c*(-0.00909529+
+           c*(0.0001001685+c*(-0.000001120083+c*0.000000006536332))));
+}
+
+static real drag_coefficient(real f)
+{
+    return MUSHY*(1.0-f)*(1.0-f)/(f*f*f+0.001);
+}
+
+DEFINE_SOURCE(gelo_x,c,thread,dS,eqn)
+{
+    real t=C_T(c,thread), f=apb_liquid_fraction(t);
+    real drag=drag_coefficient(f);
+    real buoyancy=f*(water_density(t)-RHO_REF)*GRAVITY_X;
+    if(THREAD_ID(thread)<34 || THREAD_ID(thread)>36)
+        Error("APB GELO: fonte associada fora dos anulares 34/35/36.\n");
+    apb_ice_x_seen[THREAD_ID(thread)-34]=1;
+    dS[eqn]=-drag;
+    return -drag*C_U(c,thread)+buoyancy;
+}
+
+DEFINE_SOURCE(gelo_y,c,thread,dS,eqn)
+{
+    real f=apb_liquid_fraction(C_T(c,thread));
+    real drag=drag_coefficient(f);
+    if(THREAD_ID(thread)<34 || THREAD_ID(thread)>36)
+        Error("APB GELO: fonte associada fora dos anulares 34/35/36.\n");
+    apb_ice_y_seen[THREAD_ID(thread)-34]=1;
+    dS[eqn]=-drag;
+    return -drag*C_V(c,thread);
+}
+

@@ -1,0 +1,89 @@
+{
+  "core": [
+    {
+      "T0_K": 293.15,
+      "T_K": [
+        293.15
+      ],
+      "P_Pa": 2101324.9999545226,
+      "direct_P_Pa": 2101324.9999882295,
+      "relative_error": 1.604083532669165e-11,
+      "mass_residual": -1.2867484855405564e-13
+    },
+    {
+      "T0_K": 293.15,
+      "T_K": [
+        323.15
+      ],
+      "P_Pa": 15984468.793973792,
+      "direct_P_Pa": 15984353.773276834,
+      "relative_error": 7.195830284523197e-06,
+      "mass_residual": 2.4646951146678475e-14
+    },
+    {
+      "T0_K": 293.15,
+      "T_K": [
+        353.15
+      ],
+      "P_Pa": 53779113.38578269,
+      "direct_P_Pa": 53777791.55246451,
+      "relative_error": 2.457953887691211e-05,
+      "mass_residual": 2.864375403532904e-14
+    },
+    {
+      "T0_K": 323.15,
+      "T_K": [
+        293.15
+      ],
+      "P_Pa": 656324.1920615837,
+      "direct_P_Pa": 656324.1873855051,
+      "relative_error": 7.1246477606479175e-09,
+      "mass_residual": 1.2279066652354231e-11
+    },
+    {
+      "T0_K": 293.15,
+      "T_K": [
+        295.15,
+        310.73,
+        330.48,
+        350.91
+      ],
+      "P_Pa": 26919362.584201735,
+      "direct_P_Pa": 26917873.27592722,
+      "relative_error": 5.5327858157649956e-05,
+      "mass_residual": 1.9317880628477724e-14
+    },
+    {
+      "alpha0": 0.0,
+      "P_Pa": 17736444.506666157,
+      "direct_P_Pa": 17737562.96869352,
+      "relative_error": 6.305612723334075e-05
+    },
+    {
+      "alpha0": 0.001,
+      "P_Pa": 16023481.134232134,
+      "direct_P_Pa": 16024451.473797739,
+      "relative_error": 6.055368367474667e-05
+    },
+    {
+      "alpha0": 0.03,
+      "P_Pa": 5281123.548396136,
+      "direct_P_Pa": 5281205.833520396,
+      "relative_error": 1.5580745544419017e-05
+    }
+  ],
+  "cases": {
+    "combinations": 48,
+    "mesh_sha256": {
+      "ambiente": "706c04d93bcc9ddb57f778be3e5d318fee64d568905cff13f02b230b13fe28ab",
+      "cavidade": "e51000c29fed2d711f427ac5957acaa9918c54fd8bd8e01c338d14b78fb9668f"
+    }
+  },
+  "file_generation": "passed",
+  "native_ANSYS_tested": false,
+  "hooks_mock": "C89 compiled, linked and ran warm/freezing hooks; no writes to native P/rho/h",
+  "scanner_mock": "all DEFINE signatures accepted as generated extern declarations",
+  "postprocess_mock": "warm and freezing synthetic CSVs; ice Nu masked",
+  "runtime_dependencies": "preparer exercised with python -S: standard library only",
+  "max_relative_pressure_error": 6.305612723334075e-05
+}
