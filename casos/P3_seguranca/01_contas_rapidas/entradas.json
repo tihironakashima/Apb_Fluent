@@ -1,0 +1,24 @@
+{
+  "_LEIA": "Preencha os null. Unidades no nome. Pressões manométricas. Fontes: TCC (geometria, 200 N.m, 400 bar), ISO 11960 (P110).",
+  "tirantes": {
+    "n": null,
+    "d_nominal_mm": 20,
+    "area_resistente_mm2": 245,
+    "limite_escoamento_MPa": null,
+    "torque_aperto_Nm": 200,
+    "fator_aperto_K": 0.2,
+    "fracao_carga_no_tirante_phi": 1.0
+  },
+  "tubos": {
+    "limite_escoamento_MPa": 758,
+    "raios_mm": [[16.51, 24.13], [45.06, 50.80], [81.99, 88.90], [123.95, 136.53]],
+    "nomes": ["tubo central", "revestimento 1", "revestimento 2", "revestimento 3"]
+  },
+  "casos_de_carga_bar_g": {
+    "LC1 400 bar nos tres": {"tubo": 1.6, "A": 400, "B": 400, "C": 400},
+    "LC2 A=400, B=C=0": {"tubo": 1.6, "A": 400, "B": 0, "C": 0},
+    "LC3 C=400, A=B=0": {"tubo": 1.6, "A": 0, "B": 0, "C": 400},
+    "LC4 fim do ensaio 6": {"tubo": 1.6, "A": 366, "B": 279, "C": 194},
+    "LC5 inicio da injecao": {"tubo": 1.6, "A": 175, "B": 187, "C": 155}
+  }
+}

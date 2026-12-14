@@ -1,0 +1,19 @@
+{
+  "operacao": "producao",
+  "Tin_C": 79.7,
+  "T0_C": 19.82,
+  "vazao_Lmin": 1.36,
+  "montagem": "ambiente",
+  "modelo": "laminar",
+  "manta_W": 0.0,
+  "Tamb_C": 20.78,
+  "P0_g_bar": 0.92,
+  "ar_volume_pct": 0.0,
+  "passo_s": 0.1,
+  "duracao_s": 9648.0,
+  "iteracoes_por_passo": 30,
+  "salvar_cada_passos": 600,
+  "executar": false,
+  "nome": "P1_ens06",
+  "fluent_exe": "C:\\PROGRA~1\\ANSYSI~1\\v150\\fluent\\ntbin\\win64\\fluent.exe"
+}

@@ -37,7 +37,7 @@ def inspecionar(texto):
     nomes = {int(m.group(1)): (m.group(2), m.group(3))
              for m in re.finditer(r'\(39 \((\d+) (\S+) (\S+) 1\)', texto)}
     nomes.update({int(m.group(1)): (m.group(2), m.group(3))
-                  for m in re.finditer(r'\(45 \((\d+) (\S+) (\S+)\)', texto)})
+                  for m in re.finditer(r'\(45 \((\d+) (\S+) ([^\s()]+)\)', texto)})
     m = re.search(r'\(10 \(1 1 ([0-9a-f]+) 1 2\)\(\n', texto)
     if not m:
         raise ValueError('Seção de nós 2D ASCII não encontrada.')

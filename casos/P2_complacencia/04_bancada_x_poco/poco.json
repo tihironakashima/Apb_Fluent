@@ -1,0 +1,10 @@
+{
+  "nome": "poço de referência, profundidade equivalente 13,95 m (TCC, 5.4.3)",
+  "estado": "deformacao_plana",
+  "E_Pa": 205e9,
+  "nu": 0.29,
+  "kappa_fluido_1_Pa": 4.45e-10,
+  "nomes_anulares": ["A", "B", "C"],
+  "tubos_raios_m": [[null, null], [null, null], [null, null], [null, null]],
+  "_obs": "PREENCHER com os raios internos e externos da coluna e dos revestimentos nessa profundidade (Martins, 2022 / simulador do POLO). Mesmo numero de anulares que a bancada para comparar lado a lado; se o poco tiver mais, acrescente tubos e nomes."
+}

@@ -1,0 +1,10 @@
+{
+  "nome": "bancada (TCC, Tab. 2)",
+  "estado": "tensao_plana",
+  "E_Pa": 205e9,
+  "nu": 0.29,
+  "kappa_fluido_1_Pa": 4.45e-10,
+  "nomes_anulares": ["A", "B", "C"],
+  "tubos_raios_m": [[0.01651, 0.02413], [0.04506, 0.05080], [0.08199, 0.08890], [0.123955, 0.136525]],
+  "_obs": "kappa: agua a ~30 C e ~100 bar (tabela IAPWS-95). Tubos deslizam nas gaxetas: tensao plana."
+}

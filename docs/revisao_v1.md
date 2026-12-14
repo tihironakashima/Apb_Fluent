@@ -2,7 +2,7 @@
 
 Data: 12/12/2026. Escopo: arquivos do pacote, comparados com o TCC (seção de testes, Tabelas 2 e 9–14) e com o modelo Python do projeto (versão de 28/09/2026 disponível no projeto do claude.ai). **Nada foi executado no Fluent.** Os números marcados "estimativa" vêm de contas fora do ANSYS (`tools/`).
 
-Cada item tem um código (R#) usado no `ROTEIRO.md`.
+Cada item tem um código (R#) usado no `ROTEIRO_tecnico.md`.
 
 ## O que foi conferido e está correto
 

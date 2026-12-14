@@ -1,0 +1,19 @@
+{
+  "operacao": "injecao",
+  "Tin_C": 20.08,
+  "T0_C": 50.22,
+  "vazao_Lmin": 1.24,
+  "montagem": "ambiente",
+  "modelo": "laminar",
+  "manta_W": 230.0,
+  "Tamb_C": 24.57,
+  "P0_g_bar": 174.22,
+  "ar_volume_pct": 0.0,
+  "passo_s": 0.1,
+  "duracao_s": 15876.0,
+  "iteracoes_por_passo": 30,
+  "salvar_cada_passos": 600,
+  "executar": false,
+  "nome": "P1_ens09",
+  "fluent_exe": "C:\\PROGRA~1\\ANSYSI~1\\v150\\fluent\\ntbin\\win64\\fluent.exe"
+}

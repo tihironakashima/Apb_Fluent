@@ -1,0 +1,30 @@
+{
+  "mdot_kg_s": 0.010843953307351346,
+  "Re_porta_6mm": 124.4240187258807,
+  "Re_tubo_33p02mm": 22.608846528021928,
+  "k_entrada": 0.000469079553899712,
+  "omega_entrada": 94.14848457899168,
+  "Tref_Boussinesq_C": 2.5,
+  "passos": 360000,
+  "pressao_APB": "indisponivel_no_congelamento",
+  "native_ANSYS_executed": false,
+  "opcoes": {
+    "operacao": "congelamento",
+    "Tin_C": -15.0,
+    "T0_C": 20.0,
+    "vazao_Lmin": 0.6,
+    "montagem": "ambiente",
+    "modelo": "laminar",
+    "manta_W": 0.0,
+    "Tamb_C": 20.0,
+    "P0_g_bar": 20.0,
+    "ar_volume_pct": 0.5,
+    "passo_s": 0.02,
+    "duracao_s": 7200.0,
+    "iteracoes_por_passo": 30,
+    "salvar_cada_passos": 500,
+    "executar": false,
+    "nome": "P4_congel",
+    "fluent_exe": "C:\\PROGRA~1\\ANSYSI~1\\v150\\fluent\\ntbin\\win64\\fluent.exe"
+  }
+}

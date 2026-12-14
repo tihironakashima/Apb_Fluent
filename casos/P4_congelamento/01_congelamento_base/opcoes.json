@@ -1,0 +1,19 @@
+{
+  "operacao": "congelamento",
+  "Tin_C": -15.0,
+  "T0_C": 20.0,
+  "vazao_Lmin": 0.6,
+  "montagem": "ambiente",
+  "modelo": "laminar",
+  "manta_W": 0.0,
+  "Tamb_C": 20.0,
+  "P0_g_bar": 20.0,
+  "ar_volume_pct": 0.5,
+  "passo_s": 0.02,
+  "duracao_s": 7200.0,
+  "iteracoes_por_passo": 30,
+  "salvar_cada_passos": 500,
+  "executar": false,
+  "nome": "P4_congel",
+  "fluent_exe": "C:\\PROGRA~1\\ANSYSI~1\\v150\\fluent\\ntbin\\win64\\fluent.exe"
+}

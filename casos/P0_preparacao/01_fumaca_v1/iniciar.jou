@@ -1,0 +1,15 @@
+; APB Fluent 15, 2ddp SERIAL. NOVO ensaio: inicializa e reinicia CSV.
+; Working Directory = pasta deste journal; nao usar para retomar DAT.
+/file/start-transcript "P0_fumaca_console.trn"
+/file/read-case "../../comum/termico_ambiente.cas.gz"
+/define/user-defined/compiled-functions compile "libapb" yes "P0_fumaca.c" "" ""
+/define/user-defined/compiled-functions load "libapb"
+/file/read-case "P0_fumaca.cas"
+/mesh/check
+(rpsetvar 'udf/init-fcns (list "apb_inicializar::libapb"))
+(rpsetvar 'udf/execute-at-end-fcns (list "apb_monitor::libapb"))
+/solve/initialize/initialize-flow
+/define/user-defined/execute-on-demand "apb_verificar::libapb"
+/file/write-case-data "P0_fumaca_inicial.cas.gz"
+; Transcript permanece ativo para registrar tambem o calculo manual.
+; Fluent permanece aberto para inspecao.

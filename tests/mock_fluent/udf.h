@@ -24,6 +24,7 @@
 
 typedef double real;
 typedef int cell_t;
+typedef int face_t;
 
 typedef struct {
     int id;          /* THREAD_ID */
@@ -65,6 +66,13 @@ static int mock_n_udm = 3;
 #define C_UDMI(c, t, i) ((t)->udm[i][c])
 #define C_CENTROID(xc, c, t) ((xc)[0] = (t)->x[c], (xc)[1] = (t)->y[c])
 
+/* Faces: no simulado, uma zona de faces usa o mesmo Thread; x/y guardam os
+   centroides das faces e udm[0] recebe o perfil (F_PROFILE). */
+#define begin_f_loop(f, t) for ((f) = 0; (f) < (t)->n; (f)++)
+#define end_f_loop(f, t)
+#define F_CENTROID(xf, f, t) ((xf)[0] = (t)->x[f], (xf)[1] = (t)->y[f])
+#define F_PROFILE(f, t, i) ((t)->udm[(i)][f])
+
 static Thread *Lookup_Thread(Domain *d, int id)
 {
     int i;
@@ -96,5 +104,6 @@ static void Message(const char *fmt, ...)
 #define DEFINE_ON_DEMAND(name) void name(void)
 #define DEFINE_ADJUST(name, d) void name(Domain *d)
 #define DEFINE_SOURCE(name, c, t, dS, eqn) real name(cell_t c, Thread *t, real dS[], int eqn)
+#define DEFINE_PROFILE(name, t, i) void name(Thread *t, int i)
 
 #endif

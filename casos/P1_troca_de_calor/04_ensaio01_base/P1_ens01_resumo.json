@@ -1,0 +1,31 @@
+{
+  "fracao_massa_ar": 0.0,
+  "mdot_kg_s": 0.012016333269419168,
+  "Re_porta_6mm": 3749.8022769094387,
+  "Re_tubo_33p02mm": 681.3692810859066,
+  "k_entrada": 0.0006754745576155853,
+  "omega_entrada": 112.97818149479001,
+  "Tref_Boussinesq_C": 35.40499999999997,
+  "passos": 210600,
+  "pressao_APB": "balanco_massa_desacoplado",
+  "native_ANSYS_executed": false,
+  "opcoes": {
+    "operacao": "producao",
+    "Tin_C": 49.9,
+    "T0_C": 20.91,
+    "vazao_Lmin": 0.72,
+    "montagem": "ambiente",
+    "modelo": "laminar",
+    "manta_W": 0.0,
+    "Tamb_C": 25.57,
+    "P0_g_bar": 1.61,
+    "ar_volume_pct": 0.0,
+    "passo_s": 0.1,
+    "duracao_s": 21060.0,
+    "iteracoes_por_passo": 30,
+    "salvar_cada_passos": 600,
+    "executar": false,
+    "nome": "P1_ens01",
+    "fluent_exe": "C:\\PROGRA~1\\ANSYSI~1\\v150\\fluent\\ntbin\\win64\\fluent.exe"
+  }
+}

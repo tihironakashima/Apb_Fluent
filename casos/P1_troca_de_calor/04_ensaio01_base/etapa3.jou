@@ -1,0 +1,11 @@
+; Etapa3 do caso P1_ens01: de 1800 s a 21060 s com passo 2 s (9630 passos).
+; Abra o Fluent 2ddp SERIAL NOVO, com esta pasta como Working Directory, e leia este journal.
+; Ele le o resultado da etapa anterior, roda e grava o resultado desta etapa.
+/file/start-transcript "P1_ens01_etapa3.trn"
+/file/read-case-data "P1_ens01_t001800s.cas.gz"
+/solve/set/time-step 2
+/file/auto-save/data-frequency 150
+/solve/dual-time-iterate 9630 30
+/file/write-case-data "P1_ens01_t021060s.cas.gz"
+/file/stop-transcript
+; Fim. O Fluent fica aberto para voce olhar os campos.

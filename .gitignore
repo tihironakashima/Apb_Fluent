@@ -25,3 +25,13 @@ __pycache__/
 # compilados do Fluent simulado
 mock_apb
 mock_apb.exe
+# saídas dos casos (guarde o que importa em resultados/)
+casos/**/libapb/
+casos/**/*_inicial.cas.gz
+casos/**/*_t0*.cas.gz
+casos/**/*_monitor*.csv
+casos/**/*_monitor*.png
+casos/**/*_termico.csv
+casos/**/*.trn
+casos/**/comparar_fluidos.csv
+casos/**/comparar_fluidos.png

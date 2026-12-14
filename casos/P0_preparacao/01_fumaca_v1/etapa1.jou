@@ -1,0 +1,11 @@
+; Etapa1 do caso P0_fumaca: de 0 s a 60 s com passo 0.1 s (600 passos).
+; Abra o Fluent 2ddp SERIAL NOVO, com esta pasta como Working Directory, e leia este journal.
+; Ele le o resultado da etapa anterior, roda e grava o resultado desta etapa.
+/file/start-transcript "P0_fumaca_etapa1.trn"
+/file/read-case-data "P0_fumaca_inicial.cas.gz"
+/solve/set/time-step 0.1
+/file/auto-save/data-frequency 100
+/solve/dual-time-iterate 600 30
+/file/write-case-data "P0_fumaca_t000060s.cas.gz"
+/file/stop-transcript
+; Fim. O Fluent fica aberto para voce olhar os campos.
