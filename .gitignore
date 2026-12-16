@@ -35,3 +35,4 @@ casos/**/*_termico.csv
 casos/**/*.trn
 casos/**/comparar_fluidos.csv
 casos/**/comparar_fluidos.png
+/ensaio_*.csv

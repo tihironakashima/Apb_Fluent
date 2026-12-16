@@ -17,6 +17,12 @@
 
 #define MOCK_PI 3.14159265358979323846
 
+/* Valor de Data_Valid_P() durante o DEFINE_INIT. 0 = Fluent 15 real.
+   1 so para o v1 congelado em legacy/ (R17 em docs/revisao_v1.md). */
+#ifndef MOCK_DADOS_VALIDOS_NA_INIT
+#define MOCK_DADOS_VALIDOS_NA_INIT 0
+#endif
+
 static void mock_zone(int id, double x0, double x1, double r0, double r1,
                       int nx, int nr)
 {
@@ -68,7 +74,9 @@ int main(int argc, char **argv)
     mock_zone(65, 0.45, 0.75, 0.13653, 0.13792, 8, 1); /* manta */
     mock_zone(66, 0.0, 1.4, 0.0, 0.6, 8, 8);           /* ar */
 
+    mock_data_valid = MOCK_DADOS_VALIDOS_NA_INIT;
     apb_inicializar(&mock_domain);
+    mock_data_valid = 1; /* o Fluent valida os dados ao fim da inicializacao */
     apb_verificar();
 
     for (step = 1; step <= nsteps; step++) {

@@ -15,6 +15,49 @@ Motivo: números, referências, resultados que justificam.
 Consequência: o que muda nos arquivos / o que fica pendente.
 ```
 
+## 2026-12-16 — Correção de journal do P0/01 levada para P1/03–05 e P4/01–02
+Pacote: P1, P4
+Decisão: os `iniciar.jou` e `etapa*.jou` de P1/03–05 e P4/01–02 recebem a mesma correção do `P0/01`: `/file/confirm-overwrite? no` antes do `start-transcript` e depois de cada leitura de caso, e `ok` no `read-case` do caso real. Ordem dos comandos e física sem mudança.
+
+Motivo: 1ª tentativa do `P1/03` no Fluent 15 (16/12/2026). Com um `P1_ens06_console.trn` de rodada anterior na pasta, o `start-transcript` perguntou `OK to overwrite?`; o `read-case` do caso de compilação e o início do `compile` foram gastos como respostas até o `yes`. O transcript abriu só então, começando com `"P1_ens06.c" invalid command`; nada foi compilado e o `load "libapb"` falhou.
+Consequência: verificado só sem ANSYS (ordem e formato dos journals; `testar_casos.py` passa). Confirmação na próxima rodada do `P1/03`.
+
+## 2026-12-14 — UDF: gravar a linha de t = 0 sem depender de `Data_Valid_P()` na inicialização
+Pacote: P0 (correção levada a P1/03–05 e P4/01–02)
+Decisão: em `apb_record`, a checagem `Data_Valid_P()` vale só nos passos (`if(!reset && !Data_Valid_P())return 0;`). `reset = 1` só é usado pelo `DEFINE_INIT`. O Fluent simulado passou a responder `Data_Valid_P() = 0` durante o `DEFINE_INIT`, como o Fluent 15 real. O `rodar_mock.py` mantém o valor antigo só para o v1 congelado em `legacy/`.
+Alternativas:
+- tirar a gravação da inicialização e escrever a linha de t = 0 no primeiro `DEFINE_EXECUTE_AT_END`: muda o CSV e o `apb_verificar`;
+- tirar a checagem de vez: nos passos ela protege contra o monitor rodar sem dados (por exemplo, ao ler só o caso).
+
+Motivo: 2ª tentativa do P0/01 no Fluent 15.0.0 (14/12/2026). O `initialize-flow` parou com `APB: campo termico ainda indisponivel na inicializacao`, que só sai quando `Data_Valid_P()` é 0. As linhas anteriores do `DEFINE_INIT` já tinham escrito `C_T` e `C_UDMI` sem erro, então os campos existem. O Fluent simulado devolvia sempre 1. Com a mudança, ele reprova a UDF antiga com a mesma mensagem e aprova a corrigida.
+Consequência: as 6 UDFs de `casos/` corrigidas; `testar_casos.py`, `rodar_mock.py` e `testar_udfs_verificacao.py` passam. O `legacy/APB_Desacoplado/comum/monitor.c.in` continua com o defeito (R17). Inicialização ainda não verificada no Fluent.
+
+## 2026-12-14 — Journals do v1: o `iniciar.jou` responde a pergunta de descarte
+Pacote: P0
+Decisão: no `iniciar.jou` e no `etapa1.jou` de `P0/01`, manter a ordem do v1 (caso de compilação → compila → carrega → caso real), com duas mudanças:
+- `/file/read-case "<caso>.cas" ok`: o `ok` responde ao `OK to discard? [cancel]`, que o Fluent faz depois do nome do arquivo porque compilar e carregar a UDF marcam o caso de compilação como modificado;
+- `/file/confirm-overwrite? no` no começo e depois de cada leitura de caso, para uma segunda rodada não parar em `OK to overwrite?`.
+
+Alternativas:
+- ler o caso real primeiro: ele já aponta para a `libapb` e para os hooks (`udf/libname`, `udf/init-fcns`), então na primeira rodada a biblioteca ainda não existe; nas seguintes, a DLL carregada pelo caso pode impedir a recompilação no Windows;
+- gravar o caso de compilação num arquivo descartável para limpar a marca de modificado: funciona, mas deixa lixo na pasta;
+- corrigir no `preparar.py`: `legacy/` é somente leitura.
+
+Motivo: 1ª tentativa do teste de fumaça no Fluent 15 (14/12/2026). A UDF compilou e a `libapb` abriu com as 4 funções, mas o journal parou em `OK to discard?`. Cada linha seguinte foi gasta como resposta inválida e, no fim do arquivo, a leitura foi cancelada: caso não lido, hooks não associados, sem inicializar, sem gravar. Os `etapa1.jou` e `iniciar.jou` lidos depois na mesma sessão pararam em `A transcript has already been started` (os journals são para Fluent novo).
+Consequência: `P0/01` corrigido e tutorial atualizado. Os `iniciar.jou` de P1/03–05 e P4/01–02 têm o mesmo padrão: corrigir depois que o P0/01 passar. O `preparar.py` continua gerando o journal antigo; um caso regerado precisa da mesma correção (`docs/revisao_v1.md`, R16).
+Verificado (ANSYS), 2ª tentativa, 14/12/2026: `/file/confirm-overwrite? no` é aceito pelo Fluent 15; num Fluent recém-aberto a leitura do caso real não perguntou nada, o `ok` sobrou como `invalid command [ok]` e o journal seguiu até o `initialize-flow` (ver a entrada seguinte).
+
+## 2026-12-14 — Ensaios da bancada ligados aos casos; congelamento real (ensaio 32)
+Pacote: P0, P1, P4, P5
+Decisão:
+- Os 9 ensaios do TCC foram localizados nos arquivos do LabVIEW (`dados/mapa_tcc.csv`). Os tutoriais de P1/03–05 usam o arquivo e o instante corretos.
+- O ensaio 32 virou referência da P4: caso `P4/02_ensaio32`, com entrada por cima e Tin constante, e marcos de tempo no `LEIA.md`.
+- O leitor `wbp:` da P5 passou a aceitar a saída do `Generate_tables.py` e a recusar pontos com gás.
+
+Alternativas: esperar condições de contorno variáveis no tempo (UDF de perfil) antes de montar o caso do ensaio 32.
+Motivo: simples primeiro. O caso com condições constantes já responde quando A passa de 4 °C e onde o gelo começa.
+Pendências: sentido da vazão no ensaio 32 (Temp Out < Temp In); fluido dos anulares (TCC: EG 5 %; arquivo: "Testes_agua"); zero dos transdutores (offset de 0,7–1,7 bar entre sup e inf).
+
 ## 2026-12-13 — Casos organizados por pergunta; propriedades viram a Pergunta 5
 Pacote: todos
 Decisão: `casos/` passa a ter uma pasta por pergunta do roteiro (P0_preparacao, P1_troca_de_calor, P2_complacencia, P3_seguranca, P4_congelamento, P5_propriedades), com `LEIA.md` e um passo por subpasta. Rótulos renumerados para casar com a ordem do roteiro explicado. Propriedades dos fluidos (CoolProp, MEG, WellboreProps) viram a P5, com scripts de comparação e de geração de tabela no formato da UDF.

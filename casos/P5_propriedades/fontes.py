@@ -8,10 +8,14 @@ Especificação por texto:
                      do CoolProp INCOMP::MEG; a variação com a pressão é emprestada da água:
                      rho(T,p) = rho_MEG(T,1 atm) * rho_água(T,p)/rho_água(T,1 atm).
                      O CoolProp INCOMP não tem compressibilidade. Conferir com medida.
-  wbp:<pasta>        pasta de tabelas do WellboreProps gerada pelo wellbore.py do modelo
-                     Python (arquivos temperature_density.csv, temperature_cp.csv,
-                     temperature_viscosity.csv, temperature_conductivity.csv;
-                     linhas = pressão [Pa], colunas = temperatura [K]).
+  wbp:<pasta>        tabelas do WellboreProps, em um destes dois formatos:
+                     a) saída do Generate_tables.py (results/<rótulo>/), arquivos
+                        temperature_MIXTURE_density.csv, ..._cp, ..._viscosity, ..._conductivity
+                        e temperature_GAS_mass_fraction.csv;
+                     b) cache do wellbore.py do ApbModel (temperature_density.csv etc.).
+                     Linhas = pressão [Pa], colunas = temperatura [K], cabeçalho
+                     "pressure/temperature", SI (viscosidade em Pa s), como o ApbModel lê.
+                     Pontos com fração mássica de gás > 0 (vapor ou bifásico) são recusados.
 Fluidos com glicol NÃO existem no WellboreProps 6.5 (declarados, sem equações).
 """
 from pathlib import Path
@@ -53,22 +57,45 @@ def _tabela_apb(caminho):
     return props
 
 
+def _ler_wbp_csv(f):
+    linhas = list(csv.reader(open(f, encoding='utf-8')))
+    if linhas[0][0].strip() != 'pressure/temperature':
+        raise ValueError('%s: cabeçalho esperado "pressure/temperature", achei "%s"' % (f.name, linhas[0][0]))
+    ts = [float(x) for x in linhas[0][1:]]
+    ps = [float(l[0]) for l in linhas[1:]]
+    m = [[float(x) for x in l[1:]] for l in linhas[1:]]       # m[j em p][i em T]
+    return Grade(ts, ps, [[m[j][i] for j in range(len(ps))] for i in range(len(ts))])
+
+
 def _wbp(pasta):
     pasta = Path(pasta)
+    if (pasta / 'temperature_MIXTURE_density.csv').exists():
+        nome_arq, formato = 'temperature_MIXTURE_%s.csv', 'Generate_tables'
+    elif (pasta / 'temperature_density.csv').exists():
+        nome_arq, formato = 'temperature_%s.csv', 'cache do ApbModel'
+    else:
+        raise FileNotFoundError('%s: não achei temperature_MIXTURE_density.csv nem temperature_density.csv' % pasta)
     props = {}
     for arq, nome in (('density', 'rho'), ('cp', 'cp'), ('viscosity', 'mu'), ('conductivity', 'k')):
-        f = pasta / ('temperature_%s.csv' % arq)
-        if not f.exists():
-            if nome == 'rho':
-                raise FileNotFoundError('falta %s' % f)
-            continue
-        linhas = list(csv.reader(open(f, encoding='utf-8')))
-        ts = [float(x) for x in linhas[0][1:]]
-        ps = [float(l[0]) for l in linhas[1:]]
-        m = [[float(x) for x in l[1:]] for l in linhas[1:]]       # m[j em p][i em T]
-        props[nome] = Grade(ts, ps, [[m[j][i] for j in range(len(ps))] for i in range(len(ts))])
-        props['faixa'] = (ts[0], ts[-1], ps[0], ps[-1])
-    props['descricao'] = 'WellboreProps (%s)' % pasta.name
+        f = pasta / (nome_arq % arq)
+        if f.exists():
+            props[nome] = _ler_wbp_csv(f)
+    g = props['rho']
+    props['faixa'] = (g.ts[0], g.ts[-1], g.ps[0], g.ps[-1])
+    gas = pasta / 'temperature_GAS_mass_fraction.csv'
+    if gas.exists():
+        q = _ler_wbp_csv(gas)
+        def so_liquido(f):
+            def h(t, p):
+                if q(t, p) > 1e-9:
+                    raise ValueError('WellboreProps: gás/bifásico em T=%.1f K, p=%.0f Pa' % (t, p))
+                return f(t, p)
+            return h
+        for nome in ('rho', 'cp', 'mu', 'k'):
+            if nome in props:
+                props[nome] = so_liquido(props[nome])
+        props['rho'].ts, props['rho'].ps = g.ts, g.ps
+    props['descricao'] = 'WellboreProps %s (%s)' % (pasta.name, formato)
     return props
 
 

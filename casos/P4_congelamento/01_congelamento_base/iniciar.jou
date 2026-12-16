@@ -1,10 +1,24 @@
 ; APB Fluent 15, 2ddp SERIAL. NOVO ensaio: inicializa e reinicia CSV.
 ; Working Directory = pasta deste journal; nao usar para retomar DAT.
+; Ler num Fluent recem-aberto (abrir_fluent_aqui.cmd), sem nenhum journal lido antes.
+; Num journal, a resposta de qualquer pergunta do Fluent e a linha seguinte do arquivo:
+; por isso nada aqui pode deixar pergunta sem resposta.
+; Sobrescrever .trn/.cas/.dat de uma rodada anterior sem perguntar. Sem esta linha,
+; um .trn antigo faz o Fluent perguntar "OK to overwrite?" e gastar o read-case e o
+; compile como respostas (visto no P1/03 em 16/12/2026).
+/file/confirm-overwrite? no
 /file/start-transcript "P4_congel_console.trn"
+; Caso so para compilar: o caso real ja aponta para a libapb e para os hooks,
+; entao a biblioteca precisa existir e estar carregada antes de ler o caso real.
 /file/read-case "../../comum/congelamento_ambiente.cas.gz"
 /define/user-defined/compiled-functions compile "libapb" yes "P4_congel.c" "" ""
 /define/user-defined/compiled-functions load "libapb"
-/file/read-case "P4_congel.cas"
+; Compilar e carregar a UDF marcam o caso de compilacao como modificado. Ao ler o
+; caso real, o Fluent pode perguntar "OK to discard? [cancel]"; o "ok" responde.
+; Se a pergunta nao aparecer, o console mostra "invalid command [ok]" e o journal segue.
+/file/read-case "P4_congel.cas" ok
+; Repetido porque ler um caso pode trazer de volta a opcao salva nele.
+/file/confirm-overwrite? no
 /mesh/check
 (rpsetvar 'udf/init-fcns (list "apb_inicializar::libapb"))
 (rpsetvar 'udf/execute-at-end-fcns (list "apb_monitor::libapb"))
@@ -12,4 +26,6 @@
 /define/user-defined/execute-on-demand "apb_verificar::libapb"
 /file/write-case-data "P4_congel_inicial.cas.gz"
 ; Transcript permanece ativo para registrar tambem o calculo manual.
-; Fluent permanece aberto para inspecao.
+; Fluent permanece aberto para inspecao. Para a etapa 1, feche este Fluent e abra
+; outro pelo abrir_fluent_aqui.cmd (o transcript daqui continua aberto e o
+; start-transcript do etapa1.jou daria erro).

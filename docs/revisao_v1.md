@@ -64,7 +64,9 @@ cp − cv = Tvβ²/κ: 0,8 % de cp (20 °C), 3,8 % (50 °C), 7,7 % (80 °C). Em 
 | R12 | `air_port_cap` com T fixa 300 K | Pequeno, mas arbitrário |
 | R13 | Sensores na pós em posição provisória (15 mm da tampa, meio do gap) | Comparação com termopar depende da profundidade real de inserção |
 | R14 | Saída do tubo com backflow a Tin | Pequeno |
-| R15 | Journal, compilação e associação de hooks não testados no Fluent 15 | Teste de fumaça obrigatório (Fase 0) |
+| R15 | Journal, compilação e associação de hooks não testados no Fluent 15 | Teste de fumaça obrigatório (Fase 0). 14/12/2026: compilação e carga da `libapb` verificadas no Fluent 15 (P0/01); associação dos hooks aceita; inicialização parou no R17 |
+| R16 | `iniciar.jou` do `preparar.py` lê o caso real depois de compilar e carregar a UDF, sem responder `OK to discard?` | No Fluent 15 a pergunta gasta o resto do journal e cancela a leitura do caso (14/12/2026). Corrigido nos journals de `casos/P0_preparacao/01_fumaca_v1` com `ok` e `/file/confirm-overwrite? no` (`docs/decisoes.md`, 14/12); demais casos e o `preparar.py` pendentes. Num Fluent recém-aberto a pergunta não veio; o `ok` sobra como `invalid command [ok]`, sem parar o journal |
+| R17 | `apb_record` (`comum/monitor.c.in`) retorna sem gravar se `Data_Valid_P()` for 0, e é chamado no `DEFINE_INIT`, onde o Fluent 15 ainda responde 0 | `initialize-flow` para com `APB: campo termico ainda indisponivel na inicializacao` (14/12/2026). Corrigido nas 6 UDFs de `casos/` (checagem só nos passos); `preparar.py` pendente. O Fluent simulado agora reproduz o comportamento |
 
 ## Ordens de grandeza úteis (estimativas)
 

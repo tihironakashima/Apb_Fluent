@@ -1,8 +1,14 @@
 ; Etapa3 do caso P1_ens09: de 1800 s a 15876 s com passo 2 s (7038 passos).
 ; Abra o Fluent 2ddp SERIAL NOVO, com esta pasta como Working Directory, e leia este journal.
 ; Ele le o resultado da etapa anterior, roda e grava o resultado desta etapa.
+; Nao ler na mesma sessao do iniciar.jou: o transcript dele continua aberto, o
+; start-transcript abaixo da erro e o Fluent para este journal ali.
+; Sobrescrever .trn/.cas/.dat de uma rodada anterior sem perguntar.
+/file/confirm-overwrite? no
 /file/start-transcript "P1_ens09_etapa3.trn"
 /file/read-case-data "P1_ens09_t001800s.cas.gz"
+; Repetido porque ler um caso pode trazer de volta a opcao salva nele.
+/file/confirm-overwrite? no
 /solve/set/time-step 2
 /file/auto-save/data-frequency 150
 /solve/dual-time-iterate 7038 30

@@ -119,7 +119,11 @@ Essa pressão não volta para o cálculo térmico: é o "desacoplado". Por isso 
 - **Inversão em 4 °C.** A água é mais densa a ~4 °C. Acima disso, a água que esfria na parede fria fica mais pesada e desce. Abaixo, fica mais leve e **sobe**. Aparecem duas células girando em sentidos opostos, e o gelo cresce desigual em altura.
 - **Pressão.** O gelo ocupa ~9 % mais volume que a água. No anular fechado, a pressão sobe, e com pressão maior a água só congela em temperatura mais baixa. O congelamento "se trava" sozinho. Pela curva do gelo, com a parede a −3 °C a pressão chegaria a ~376 bar, perto das válvulas de alívio (400 bar). **Isso é um ponto de projeto do ensaio.**
 
-**Como vamos fazer.** Primeiro o modelo como está (frente e inversão, sem pressão). Depois acrescentar a pressão.
+**O que o ensaio de congelamento já mostrou (ensaio 32).**
+- **Anular A:** o gelo começou 2,7 h depois de ligar o frio, primeiro no termopar de baixo. A pressão ficou em ~0 bar por mais 1,7 h, provavelmente enquanto o gelo enchia o vazio deixado pela contração da água. Depois subiu até **278 bar**, sem chegar nas válvulas de alívio.
+- **B e C** não congelaram: esfriaram e a pressão caiu até o vácuo.
+
+**Como vamos fazer.** Primeiro o modelo como está (frente e inversão, sem pressão), também nas condições do ensaio 32. Depois acrescentar a pressão.
 
 O modelo Python (ApbModels) já tem gelo, frente de Stefan e a pressão acoplada. O CFD serve para conferir as hipóteses dele: a frente é mesmo uma casca uniforme?
 
@@ -148,6 +152,8 @@ O que falta:
 - **A bancada usa etilenoglicol 5 % nos anulares**, e o Fluent usa água pura.
 - **O WellboreProps não entra no Fluent.** Entra no modelo Python, pelo `wellbore.py`. E o WellboreProps 6.5 não tem glicol: os fluidos com glicol estão declarados, mas sem equações.
 
+As tabelas que vocês geram com o `Generate_tables.py` (pasta `results\<fluido>`) entram direto nos scripts desta pergunta.
+
 **Como vamos fazer.** Comparar β, κ e o APB de cada fluido (água, MEG 5 %, tabelas do WellboreProps). Depois gerar a tabela do fluido escolhido no formato que a UDF e o `pressao_por_fora.py` leem. O jeito mais simples de trocar o fluido é na pressão calculada por fora.
 
 **Pasta:** `casos/P5_propriedades`.
@@ -169,7 +175,7 @@ O que falta:
 1. Testes curtos do Fluent: `P0/01` (o pacote roda?), `P1/01` (cavidade) e `P1/02` (tubo).
 2. Em paralelo, sem ANSYS: `P3/01` (preencher nº e classe dos tirantes), `P2/01`, `P5/01` e a noite de resfriamento na bancada (`P1/06`).
 3. Ensaios reais no Fluent: `P1/03` (ensaio 6, o mais curto) → `P1/04` → `P1/05`.
-4. Congelamento: `P4/01`.
+4. Congelamento: `P4/01` (curto) e `P4/02` (condições do ensaio 32, longo).
 5. Quando o seu 3D chegar: `P2/03` e `P3/02`.
 
 Como trabalhamos:

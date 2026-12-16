@@ -240,7 +240,11 @@ static int apb_record(int reset)
     Domain *d=Get_Domain(1);Thread *t;cell_t c;
     APBCell *cells;APBResult r[3];FILE *f;
     int i,q,n;double v,now=CURRENT_TIME,vol[3],fl[3];
-    if(!Data_Valid_P())return 0;
+    /* reset=1 so vem do DEFINE_INIT. No Fluent 15, Data_Valid_P() ainda vale 0
+       durante a inicializacao (visto no P0/01 em 14/12/2026: initialize-flow
+       parava aqui), mas C_T e C_UDMI ja existem: apb_inicializar acabou de
+       escreve-los. Nos passos (reset=0) a checagem continua. */
+    if(!reset && !Data_Valid_P())return 0;
     for(i=0;i<3;i++){
         t=Lookup_Thread(d,apb_ids[i]);
         if(!t)Error("APB: zona anular %d ausente; use a malha fornecida.\n",apb_ids[i]);

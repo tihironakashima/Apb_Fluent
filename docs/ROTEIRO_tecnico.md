@@ -105,7 +105,8 @@ Nada é "verificado (ANSYS)" até rodar aí. O Claude Code no VS Code roda na su
    - ambiente: `Tamb(t)` (média sup/inf);
    - modo "contorno medido": T de flange sup/inf e da superfície externa de C (interpolada em x) como temperatura imposta;
    - T0, P0 e ar inicial **por anular** (Tabelas 9 e 12 do TCC em `dados/ensaios_tcc.csv`).
-   - Um script converte o CSV do LabVIEW em `ensaios/condicoes/ensaio_XX.csv` e detecta o início do transiente pelo salto de vazão.
+   - *Feito (13–14/12):* `tools/ler_labview.py` lê os CSVs (decimal `.`, metadados separados por CR); `tools/extrair_ensaio.py` recorta a janela e reamostra; `dados/mapa_tcc.csv` dá arquivo e instante inicial de cada ensaio do TCC (achado pelos estados iniciais; ΔT e ΔP no fim da janela batem com as Tabelas 11 e 14 em 0,05 °C e 0,3 bar). Falta a UDF de perfil que lê essas séries.
+   - Cuidados (ver `dados/README.md`): o transdutor de cima lê 0,7–1,7 bar menos que o de baixo (offset); o ambiente tem ~8 °C de estratificação entre os dois termopares.
 3. **Malha v2**, feita por você no ANSYS Meshing (ou refinando a atual) com os mesmos nomes de zona do v1. `tools/inspecionar_cas.py` confere se os requisitos abaixo foram atendidos. Um gerador Python (`tools/gerar_malha.py`) só vale a pena se for preciso refazer a malha muitas vezes. Requisitos:
    - anulares: 1ª célula ≤ 0,1 mm nas paredes, crescimento ≤ 1,15, ≥ 40 células radiais; axial ~2 mm com refino nas tampas;
    - tubo: porta com ≥ 12 células radiais; furo com 1ª célula ~0,1 mm; refino axial (~0,5 mm) nos 30 mm abaixo da entrada;
@@ -247,6 +248,16 @@ Com tirantes M20 (área resistente 245 mm²), isso dá de ~420 a ~840 MPa por ti
 - **Pressão.** O gelo ocupa ~9 % a mais; anular fechado → a pressão sobe → a temperatura de fusão cai → o congelamento se autolimita em p_fusão(T_parede). Curva do gelo Ih (IAPWS R14-08): −1 °C ↔ 132 bar; −2 °C ↔ 257 bar; −3 °C ↔ 376 bar; −5 °C ↔ 600 bar. **Com a válvula de alívio a 400 bar, parede abaixo de ~−3 °C abre a válvula.** Isso alimenta a P3 (LC6) e o projeto do ensaio.
 - **Etilenoglicol 5 %:** congela numa faixa (a fase líquida concentra glicol), com início abaixo de 0 °C. Água pura é aproximação.
 
+**Ensaio 32 (17/11/2026; dados, não modelo).** Banho −30 °C; MEG a 0,34 L/min e −10,0 °C (`Temp In`) por 9,83 h. Tempos contados do início da vazão:
+- A passa 4 °C em 2,63 h;
+- o termopar inferior de A fica < 0 °C em 2,69 h (−1,8 °C → salto para −1,1 °C: super-resfriamento e nucleação);
+- a pressão de A fica em ~0 bar g até 4,39 h, depois sobe ~100 bar/h até 278 bar em 9,56 h, com os termopares a −3,1/−4,7 °C, abaixo do T_fusão(278 bar) ≈ −2,2 °C;
+- B e C vão a ~0 bar absoluto e ficam lá.
+
+Leitura proposta: o atraso de 1,7 h é o gelo ocupando o vazio aberto pela contração da água ao esfriar com a pressão já no piso.
+
+Duas pendências: `Temp Out` < `Temp In` em 5,5 °C (sentido da vazão ou sensores trocados) e a vazão medida no frio. Caso montado: `casos/P4_congelamento/02_ensaio32` (entrada por cima, Tin constante).
+
 **Passos**
 1. Verificação: benchmark de congelamento de água com inversão de densidade em cavidade (Kowalewski & Rebow, 1999), 2D plano, com as UDFs de gelo.
 2. Rodar o modo congelamento do v1 na malha v2: frente, células, tempo até bloquear cada anular.
@@ -272,7 +283,7 @@ Com tirantes M20 (área resistente 245 mm²), isso dá de ~420 a ~840 MPa por ti
 | Tubo central | MEG 10 % / 50 % | CoolProp INCOMP::MEG a 1 atm (`fluidos_termicos.csv`) | – |
 | Ar externo | ar | gás ideal no Fluent; cp, k, μ a 1 atm | sem radiação |
 
-**WellboreProps.** Não está no Fluent. Está no ApbModels, pelo `wellbore.py`, que gera e guarda em cache as tabelas P–T e P–h (líquido monofásico, κ por diferença em p).
+**WellboreProps.** Não está no Fluent. Está no ApbModels, pelo `wellbore.py`, que gera e guarda em cache as tabelas P–T e P–h (líquido monofásico, κ por diferença em p). O `Generate_tables.py` do usuário gera `results/<rótulo>/temperature_<FASE>_<prop>.csv` (FASE = MIXTURE, equivLIQUID, GAS; cabeçalho `pressure/temperature`; Pa × K; SI) para os rótulos do `fluid_catalog.py`, em 0–250 °C × 0,1–200 MPa, 50 × 50. O leitor `wbp:` da P5 aceita esse formato e o do cache, e recusa pontos com fração mássica de gás > 0. Para a bancada, sugerida grade fina de 0–100 °C × 0,1–60 MPa, 51 × 31: com 5,1 K por célula, β a 40 °C erra ~3 %.
 
 O WellboreProps 6.5 tem água, água do mar, salmouras NaCl/CaCl₂, FPBNA (parafina, olefina), FPBA, FCBA, FPC, diesel, black oil, gás seco, hexadeceno e outros. **FPBA_glic e FCBA_glic estão declarados sem equações.** Portanto o etilenoglicol 5 % da bancada não vem do WellboreProps.
 
@@ -323,11 +334,13 @@ Dá para fazer no Fluent (modelo de mistura com velocidade de escorregamento, ou
 | Dimensões do enclausuramento, aberturas e vazão do ventilador | P1 |
 | Emissividade da manta, flanges e policarbonato (ou adotar com faixa) | P1 |
 | Potência real da manta (wattímetro) | P1 |
-| Preparo do fluido: desgaseificado ou não; composição exata | P2, P5, S |
+| Preparo do fluido: desgaseificado ou não; composição exata (TCC diz EG 5 %; arquivo da campanha se chama `Testes_agua`) | P2, P4, P5, S |
+| Sentido da vazão e posição dos sensores In/Out no ensaio 32 | P4 |
+| Zero dos transdutores de pressão (abertos para a atmosfera) | P2, P4 |
 | Modelo e relatório do Sucaria (2025) | P3r, P3 |
 | Seu modelo 3D com tirantes e pré-carga: `ds.dat`, materiais, contatos, resultados exportados em texto | P2, P3 |
-| Resultados da bancada (CSVs do LabVIEW de todos os ensaios) | P0, P1, P2 |
-| Tabelas e documentação de como o WellboreProps calcula | S, P4, P5 |
+| ~~Resultados da bancada (CSVs do LabVIEW)~~ recebidos 14/12 (19 arquivos, `dados/ensaios_agua.csv`) | P0, P1, P2, P4 |
+| ~~Como o WellboreProps gera as tabelas~~ recebido 14/12 (`Generate_tables.py`, `fluid_catalog.py`); faltam as tabelas geradas | S, P4, P5 |
 
 ## 5. Referências
 

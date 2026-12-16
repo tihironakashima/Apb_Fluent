@@ -1,8 +1,14 @@
 ; Etapa1 do caso P0_fumaca: de 0 s a 60 s com passo 0.1 s (600 passos).
 ; Abra o Fluent 2ddp SERIAL NOVO, com esta pasta como Working Directory, e leia este journal.
 ; Ele le o resultado da etapa anterior, roda e grava o resultado desta etapa.
+; Nao ler na mesma sessao do iniciar.jou: o transcript dele continua aberto, o
+; start-transcript abaixo da erro e o Fluent para este journal ali.
+; Sobrescrever .trn/.cas/.dat de uma rodada anterior sem perguntar.
+/file/confirm-overwrite? no
 /file/start-transcript "P0_fumaca_etapa1.trn"
 /file/read-case-data "P0_fumaca_inicial.cas.gz"
+; Repetido porque ler um caso pode trazer de volta a opcao salva nele.
+/file/confirm-overwrite? no
 /solve/set/time-step 0.1
 /file/auto-save/data-frequency 100
 /solve/dual-time-iterate 600 30

@@ -2,16 +2,21 @@
 
 **Ideia.** A UDF e o `pressao_por_fora.py` leem o líquido de uma tabela (ρ, cp, μ e k em função de T e p). Este script gera essa tabela a partir do CoolProp, do MEG ou do WellboreProps. Aí é só apontar para ela.
 
-**Testado aqui:** uma pasta sintética no formato do WellboreProps, feita da tabela de água, volta idêntica, número a número.
+**Testado aqui:**
+- uma pasta sintética no formato do cache do modelo Python volta idêntica, número a número;
+- uma no formato do `Generate_tables.py` (0–250 °C, com gás acima de 100 °C a 1 bar) é cortada em 95 °C e gera 19 T × 25 p;
+- pedindo `--Tmax_C 120`, o script para e explica que a grade passou para o gás;
+- o leitor C da UDF aceita a tabela gerada.
 
 ## 1. Gerar a tabela (nesta pasta)
 
 ```text
 python gerar_tabela_apb.py meg:0.05 ../../comum/meg05_TP.csv
-python gerar_tabela_apb.py wbp:C:\caminho\do\cache\<hash> ../../comum/wbp_fcba_TP.csv
+python gerar_tabela_apb.py wbp:C:\caminho\results\FCBA_9ppg ../../comum/wbp_fcba9_TP.csv
 ```
 
-- Para o WellboreProps, a pasta é a que o `wellbore.py` do modelo Python cria (um subdiretório com nome de hash, com `temperature_density.csv` etc.). A grade de T e p é a que você pediu ao gerar. O `wellbore.py` só aceita líquido monofásico.
+- **Para o WellboreProps,** a pasta é a `results\<rótulo>` que o `Generate_tables.py` cria (ou o cache do `wellbore.py`). Usa a grade que você pediu ao gerar, cortada em `--Tmax_C` (padrão 95 °C) e `--Pmax_bar` (padrão 1000 bar), porque a tabela da UDF só pode ter líquido.
+- **A UDF interpola linearmente na grade.** Com a grade padrão de 5 K, gere de preferência a grade fina sugerida no `../LEIA.md`.
 - Para `meg:` e `coolprop:`, a grade é a da água do pacote: 10–95 °C, 1–1000 bar.
 
 ## 2. Usar na pressão calculada por fora (o mais simples)

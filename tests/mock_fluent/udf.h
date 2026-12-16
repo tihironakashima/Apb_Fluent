@@ -50,7 +50,12 @@ static int mock_n_udm = 3;
 #define Get_Domain(i) (&mock_domain)
 #define THREAD_ID(t) ((t)->id)
 #define CURRENT_TIME mock_time
-#define Data_Valid_P() 1
+/* Data_Valid_P(): 1 quando ha dados de solucao validos (manual de UDF do
+   Fluent 15, macros diversas). O manual nao diz o valor dentro do DEFINE_INIT;
+   no Fluent 15.0.0 real ele ainda e 0 ali (P0/01, 14/12/2026). O driver liga
+   mock_data_valid so depois de chamar o DEFINE_INIT. */
+static int mock_data_valid = 1;
+#define Data_Valid_P() mock_data_valid
 #define RP_Get_Integer(name) (strcmp((name), "udm/n-udm") == 0 ? mock_n_udm : 0)
 
 #define begin_c_loop_int(c, t) for ((c) = 0; (c) < (t)->n; (c)++) {

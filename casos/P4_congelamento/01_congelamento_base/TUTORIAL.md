@@ -17,6 +17,8 @@
 
 **Testado fora do ANSYS:** a UDF compila e roda no Fluent simulado; a fração líquida vai de 1 a 0 de forma consistente.
 
+**Corrigido em 14/12/2026 (visto no `P0/01`):** no Fluent 15, a UDF parava o `initialize-flow` com `APB: campo termico ainda indisponivel na inicializacao`; a UDF desta pasta já está corrigida. **Journals corrigidos em 16/12/2026** (mesma correção do `P0/01`, que já passou): `/file/confirm-overwrite? no` antes do transcript e depois de cada leitura de caso, e `ok` no `read-case` do caso real. Sem isso, um `.trn` de rodada anterior fazia o Fluent perguntar `OK to overwrite?` e gastar o `read-case` e o `compile` como respostas; o `.trn` começava com `"<caso>.c" invalid command` e o `load` não achava a `libapb` (visto no `P1/03`). Num Fluent recém-aberto, `invalid command [ok]` logo depois da leitura do caso real é normal. Ainda não rodado no Fluent.
+
 ## O que este caso ainda não tem
 
 - **Pressão.** O gelo ocupa ~9 % mais volume, então no anular fechado a pressão sobe e a água só congela em temperatura mais baixa. Aqui isso não entra; é o passo seguinte (ver `LEIA.md` desta pergunta).

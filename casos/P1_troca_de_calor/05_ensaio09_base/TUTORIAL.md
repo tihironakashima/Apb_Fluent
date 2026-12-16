@@ -6,6 +6,8 @@
 
 **Testado fora do ANSYS.** Caso gerado pelo `preparar.py` do v1; a UDF desta pasta compila e roda no Fluent simulado a partir desta pasta; o `pressao_por_fora.py` foi testado com um monitor simulado.
 
+**Corrigido em 14/12/2026 (visto no `P0/01`):** no Fluent 15, a UDF parava o `initialize-flow` com `APB: campo termico ainda indisponivel na inicializacao`; a UDF desta pasta já está corrigida. **Journals corrigidos em 16/12/2026** (mesma correção do `P0/01`, que já passou): `/file/confirm-overwrite? no` antes do transcript e depois de cada leitura de caso, e `ok` no `read-case` do caso real. Sem isso, um `.trn` de rodada anterior fazia o Fluent perguntar `OK to overwrite?` e gastar o `read-case` e o `compile` como respostas; o `.trn` começava com `"<caso>.c" invalid command` e o `load` não achava a `libapb` (visto no `P1/03`). Num Fluent recém-aberto, `invalid command [ok]` logo depois da leitura do caso real é normal. Ainda não rodado no Fluent.
+
 ## O que este caso NÃO representa bem (física v1)
 
 - Malha sem refino de parede (R4), β constante (R5), sem radiação (R3), contato perfeito tubo–flange (R8) — ver `docs/revisao_v1.md`.
@@ -53,7 +55,11 @@ Até 30 iterações por passo. Os passos maiores nas etapas 2 e 3 são uma **hip
    | ΔP medido [bar] | −156,07 | −123,23 | −87,15 |
 
    O ΔT do CFD é média volumétrica; o do ensaio é média de dois termopares. Para comparar com o ponto do termopar, use as colunas `T_X_sensor_C` do CSV do CFD-Post (posições provisórias, ver R13).
-4. Quando tiver o CSV do LabVIEW deste ensaio: `python ../../comum/analisar.py P1_ens09_termico.csv --pressao P1_ens09_monitor.csv --experimental <arquivo_labview.csv> --inicio <segundos>`.
+4. Comparação com a bancada. O ensaio 9 do TCC é o arquivo `Test_25_Temp_10_High_Flow__09_05_45.csv`, a partir de **10881 s** do arquivo (achado pelas temperaturas e pressões iniciais; no fim da janela, o ΔT bate em 0,05 °C e o ΔP em 0,3 bar com o TCC). Com os arquivos do LabVIEW numa pasta `<pasta>`:
+   ```text
+   python ../../comum/analisar.py P1_ens09_termico.csv --pressao P1_ens09_monitor.csv --experimental <pasta>\Test_25_Temp_10_High_Flow__09_05_45.csv --inicio 10881
+   ```
+   Para ter as séries do ensaio no mesmo relógio do caso (vazão, Tin, ambiente, flanges, manta), na raiz do repositório: `python tools/extrair_ensaio.py --tcc 9 --pasta <pasta>`.
 
 ## Me mande
 

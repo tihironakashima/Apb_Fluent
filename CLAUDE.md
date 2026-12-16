@@ -6,7 +6,7 @@ Simulações ANSYS (Fluent 15, 2D axisimétrico; Mechanical APDL 15) da bancada 
 
 - Plano: `docs/ROTEIRO.md` (explicado, para o usuário) e `docs/ROTEIRO_tecnico.md` (pacotes P0–P5 e S, com equações e critérios — use este). Casos montados: `casos/<pergunta>/<passo>/` (índice em `casos/LEIA_PRIMEIRO.md`; cada pergunta tem `LEIA.md`, cada passo tem `TUTORIAL.md`). Ao mudar um passo, atualize o tutorial dele na mesma mudança. Passo novo = subpasta nova numerada na pergunta certa. **Leia antes de começar qualquer tarefa** e diga em qual pacote ela se encaixa.
 - Estado do pacote antigo: `docs/revisao_v1.md` (problemas com código R1–R15).
-- Dados dos ensaios: `dados/ensaios_tcc.csv` (+ `dados/README.md`).
+- Dados dos ensaios: `dados/ensaios_tcc.csv`, `dados/mapa_tcc.csv` (arquivo e instante de cada ensaio do TCC), `dados/ensaios_agua.csv` (19 arquivos) e `dados/README.md` (formato e cuidados com os sensores). Os CSVs brutos ficam fora do git, em `ensaios/brutos/`; leia com `tools/ler_labview.py`.
 - Decisões: `docs/decisoes.md` — registre cada decisão de modelagem ali (data, opção escolhida, alternativas, motivo).
 
 ## Regras
@@ -38,6 +38,7 @@ python tests/mock_fluent/testar_casos.py               # UDF de cada caso do Flu
 python tests/mock_fluent/testar_udfs_verificacao.py    # UDFs opcionais de P1/01 e P1/02
 python tools/inspecionar_cas.py <caso.cas.gz|malha.msh> # zonas, volumes, tamanhos de célula
 python tools/checar_pressao_ensaios.py                 # ΔP medido × rígido × Lamé (estimativa)
+python tools/extrair_ensaio.py --tcc 6 --pasta ensaios/brutos   # séries do ensaio no relógio do caso
 python casos/P5_propriedades/01_comparar_fluidos/comparar_fluidos.py tabela: meg:0.05   # β, κ, β/κ por fluido
 python legacy/APB_Desacoplado/preparar.py --config <opcoes.json>   # gerador v1
 ```

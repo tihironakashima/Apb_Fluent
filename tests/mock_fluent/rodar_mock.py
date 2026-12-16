@@ -26,6 +26,11 @@ import tempfile
 RAIZ = Path(__file__).resolve().parents[2]
 MOCK = Path(__file__).resolve().parent
 R_AR = 287.05
+# O v1 congelado chama Data_Valid_P() dentro do DEFINE_INIT, o que para a
+# inicialização no Fluent 15 real (docs/revisao_v1.md, R17; legacy/ é só leitura).
+# Para continuar testando o núcleo de pressão do v1, só esse pacote é
+# compilado com dados válidos na inicialização. Outro pacote usa o padrão real.
+V1_CONGELADO = (RAIZ / 'legacy' / 'APB_Desacoplado').resolve()
 
 CENARIOS = [
     dict(nome='producao_ar05', opcoes=dict(operacao='producao', Tin_C=50, T0_C=20, P0_g_bar=20,
@@ -102,6 +107,8 @@ def rodar(cenario, pacote, gcc, manter):
         exe = tmp / 'mock_apb'
         cmd = [gcc, '-std=c89', '-pedantic', '-Wall', '-Wextra', '-O2', '-I', str(MOCK),
                '-DAPB_SRC="%s"' % fonte.as_posix(), str(MOCK / 'driver.c'), '-lm', '-o', str(exe)]
+        if pacote == V1_CONGELADO:
+            cmd.insert(1, '-DMOCK_DADOS_VALIDOS_NA_INIT=1')
         r = subprocess.run(cmd, capture_output=True, text=True)
         avisos = [l for l in r.stderr.splitlines() if 'warning' in l]
         if r.returncode:
@@ -166,6 +173,8 @@ def main():
     if not shutil.which(a.gcc):
         sys.exit('gcc não encontrado; instale MinGW/WSL ou ajuste --gcc')
     total = 0
+    if a.pacote.resolve() == V1_CONGELADO:
+        print('Aviso: v1 congelado testado com Data_Valid_P() = 1 na inicialização (R17).')
     for c in CENARIOS:
         print('Cenário', c['nome'])
         falhas = rodar(c, a.pacote.resolve(), a.gcc, a.manter)

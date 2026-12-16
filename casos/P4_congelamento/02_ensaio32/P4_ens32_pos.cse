@@ -1,0 +1,97 @@
+# CFD-Post 15: abra CAS + sequencia DAT, depois File > Session > Play Session.
+# Edite caminho de saida e as seis posicoes dos sensores ANTES da validacao.
+# Coordenadas abaixo sao PROVISORIAS, em m: X para baixo, Y radial.
+# A area/fluxo de modelos axisimetricos deve representar o cilindro de 360 graus.
+! $saida = 'P4_ens32_termico.csv';
+! $todos_os_tempos = 1;
+
+POINT: sensor_a_sup
+  Option = XYZ
+  Point = 0.465 [m], 0.034595 [m], 0 [m]
+END
+POINT: sensor_a_inf
+  Option = XYZ
+  Point = 0.735 [m], 0.034595 [m], 0 [m]
+END
+POINT: sensor_b_sup
+  Option = XYZ
+  Point = 0.465 [m], 0.066395 [m], 0 [m]
+END
+POINT: sensor_b_inf
+  Option = XYZ
+  Point = 0.735 [m], 0.066395 [m], 0 [m]
+END
+POINT: sensor_c_sup
+  Option = XYZ
+  Point = 0.465 [m], 0.1064275 [m], 0 [m]
+END
+POINT: sensor_c_inf
+  Option = XYZ
+  Point = 0.735 [m], 0.1064275 [m], 0 [m]
+END
+
+LIBRARY:
+  CEL:
+    EXPRESSIONS:
+      APB_gelo_x = (Temperature - 273.05 [K]) / (0.2 [K])
+      APB_fliq = if(APB_gelo_x <= 0, 0, if(APB_gelo_x < 0.05, APB_gelo_x^2 / 0.095, if(APB_gelo_x <= 0.95, (APB_gelo_x - 0.025) / 0.95, if(APB_gelo_x < 1, 1 - (1 - APB_gelo_x)^2 / 0.095, 1))))
+      APB_Tin = massFlowAve(Temperature)@top_port
+      APB_Tout = massFlowAve(Temperature)@bottom_port
+      APB_TA = volumeAve(Temperature)@fluid_a
+      APB_TB = volumeAve(Temperature)@fluid_b
+      APB_TC = volumeAve(Temperature)@fluid_c
+      APB_TA_sensor = (probe(Temperature)@sensor_a_sup + probe(Temperature)@sensor_a_inf)/2
+      APB_TB_sensor = (probe(Temperature)@sensor_b_sup + probe(Temperature)@sensor_b_inf)/2
+      APB_TC_sensor = (probe(Temperature)@sensor_c_sup + probe(Temperature)@sensor_c_inf)/2
+      APB_Qi = areaInt(Wall Heat Flux)@wi
+      APB_Qext = areaInt(Wall Heat Flux)@ext_manta
+    END
+  END
+END
+
+! @campos = (
+! ['t_s','Time',0],
+! ['Tin_C','APB_Tin',273.15], ['Tout_C','APB_Tout',273.15],
+! ['Tbulk_C','volumeAve(Temperature)@fluid_internal',273.15],
+! ['T_A_C','APB_TA',273.15], ['T_B_C','APB_TB',273.15], ['T_C_C','APB_TC',273.15],
+! ['fliq_A','volumeAve(APB_fliq)@fluid_a',0], ['fliq_B','volumeAve(APB_fliq)@fluid_b',0], ['fliq_C','volumeAve(APB_fliq)@fluid_c',0],
+! ['T_A_sensor_C','APB_TA_sensor',273.15], ['T_B_sensor_C','APB_TB_sensor',273.15], ['T_C_sensor_C','APB_TC_sensor',273.15],
+! ['T_A_sup_C','probe(Temperature)@sensor_a_sup',273.15], ['T_A_inf_C','probe(Temperature)@sensor_a_inf',273.15],
+! ['T_B_sup_C','probe(Temperature)@sensor_b_sup',273.15], ['T_B_inf_C','probe(Temperature)@sensor_b_inf',273.15],
+! ['T_C_sup_C','probe(Temperature)@sensor_c_sup',273.15], ['T_C_inf_C','probe(Temperature)@sensor_c_inf',273.15],
+! ['Tw_i_C','areaAve(Temperature)@wi',273.15], ['A_i_m2','area()@wi',0], ['Q_i_W','APB_Qi',0],
+! ['Tair_C','volumeAve(Temperature)@air_cavity',273.15],
+! ['T_csg1_C','volumeAve(Temperature)@csg1',273.15], ['T_csg2_C','volumeAve(Temperature)@csg2',273.15],
+! ['T_csg3_C','volumeAve(Temperature)@csg3',273.15], ['T_csg4_C','volumeAve(Temperature)@csg4',273.15],
+! ['T_flange_C','volumeAve(Temperature)@flange',273.15], ['T_manta_C','volumeAve(Temperature)@manta',273.15],
+! ['Tw_ext_C','areaAve(Temperature)@ext_manta',273.15], ['A_ext_m2','area()@ext_manta',0], ['Q_ext_W','APB_Qext',0],
+! ['Q_ext_flange_W','areaInt(Wall Heat Flux)@ext_flange',0],
+! ['mdot_in_kg_s','massFlow()@top_port',0], ['mdot_out_kg_s','massFlow()@bottom_port',0]
+! );
+! foreach $an ('a','b','c') {
+!   foreach $lado ('in','out') {
+!     $w='w'.$an.'_'.$lado;
+!     push(@campos,['Tw_'.$an.'_'.$lado.'_C','areaAve(Temperature)@'.$w,273.15]);
+!     push(@campos,['A_'.$an.'_'.$lado.'_m2','area()@'.$w,0]);
+!     push(@campos,['Q_'.$an.'_'.$lado.'_W','areaInt(Wall Heat Flux)@'.$w,0]);
+!   }
+! }
+! $lista=getValue('DATA READER','Timestep List');
+! @passos=split(/[,\s]+/,$lista);
+! @passos=grep { /^\d+$/ } @passos;
+! if (!$todos_os_tempos || scalar(@passos)==0) { @passos=(-1); }
+! open(APB_OUT,'>',$saida) or die 'Nao foi possivel criar '.$saida;
+! print APB_OUT join(',',map {$_->[0]} @campos)."\n";
+! foreach $passo (@passos) {
+!   if($passo>=0) {
+>load timestep=$passo
+!   }
+!   @valores=();
+!   foreach $campo (@campos) {
+!     ($valor,$unidade)=evaluate($campo->[1]);
+!     push(@valores,$valor-$campo->[2]);
+!   }
+!   print APB_OUT join(',',@valores)."\n";
+! }
+! close(APB_OUT);
+! print 'APB: salvo '.$saida."\n";

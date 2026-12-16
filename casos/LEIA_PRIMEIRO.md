@@ -18,10 +18,12 @@ Nada foi rodado no ANSYS ainda. O que foi testado fora dele está escrito em cad
 | `P1_troca_de_calor` | Como o calor passa na bancada (Nusselt)? | 01 cavidade · 02 tubo · 03–05 ensaios 6, 1, 9 · 06 perda externa na bancada · 07 malha fina | **Prontos** (07: você faz a malha) |
 | `P2_complacencia` | Quanto a bancada cede e como comparar com o poço? | 01 conta de Lamé · 02 ensaio P–V · 03 seu modelo 3D · 04 bancada × poço | 01, 02 **prontos**; 03 aguarda seu 3D; 04 aguarda os raios do poço |
 | `P3_seguranca` | Dá para operar com segurança? | 01 contas rápidas · 02 tensões no 3D | 01 **pronto** (faltam nº e classe dos tirantes); 02 aguarda seu 3D |
-| `P4_congelamento` | Como congela (frente, 4 °C, pressão)? | 01 linha de base | **Pronto** |
+| `P4_congelamento` | Como congela (frente, 4 °C, pressão)? | 01 linha de base · 02 condições do ensaio 32 | **Prontos** (02: confirmar o sentido da vazão) |
 | `P5_propriedades` | Que propriedades entram, e quanto o fluido muda o APB? | 01 comparar fluidos · 02 tabela para a pressão | **Prontos** (precisam do CoolProp ou das tabelas do WellboreProps) |
 
-Sugestão de ordem: `P0/01` → `P1/01` → `P1/02` e, enquanto isso, sem ANSYS: `P3/01`, `P2/01` e `P5/01`. Depois `P1/03` (o ensaio mais curto), `P1/04`, `P1/05`, `P4/01`.
+Sugestão de ordem: `P0/01` → `P1/01` → `P1/02` e, enquanto isso, sem ANSYS: `P3/01`, `P2/01` e `P5/01`. Depois `P1/03` (o ensaio mais curto), `P1/04`, `P1/05`, `P4/01` e `P4/02` (longo).
+
+**Dados da bancada.** Os arquivos do LabVIEW vão em `ensaios/brutos/` (fora do git). `dados/mapa_tcc.csv` diz de que arquivo e de que instante sai cada ensaio do TCC; os tutoriais de `P1/03–05` já trazem o comando de comparação com o arquivo certo. Leia os cuidados com os sensores em `dados/README.md`.
 
 ## Pasta `comum`
 
