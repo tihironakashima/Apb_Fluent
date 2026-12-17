@@ -61,6 +61,7 @@
 | Para com `nao foi possivel abrir ..._monitor.csv` | CSV aberto no Excel |
 | `OK to discard? [cancel]` seguido de vários `Please answer o[k] or c[ancel]` | Journal sem o `ok` na linha do `read-case` (versão antiga). Cada linha seguinte foi gasta como resposta e, no fim, a leitura foi cancelada: caso não lido, sem hooks, sem inicializar, sem gravar. Digitar `ok` depois não adianta. Feche o Fluent e rode o `iniciar.jou` corrigido num Fluent novo |
 | `Error: A transcript has already been started.` e o journal para ali | Journal lido numa sessão que já tem transcript aberto (por exemplo, `etapa1.jou` logo depois do `iniciar.jou`). Feche o Fluent e abra outro pelo `.cmd` |
+| CFD-Post: `CCL validation failed` com `Invalid parameter name 'APB_...'` | `.cse` antigo, com sublinhado no nome das expressões (o CEL não aceita). Use o `.cse` corrigido em 17/12/2026 e abra o CFD-Post de novo |
 | `OK to overwrite?` no meio do journal | Journal sem `/file/confirm-overwrite? no` (versão antiga) e arquivo de uma rodada anterior na pasta |
 | `Error: APB: campo termico ainda indisponivel na inicializacao.` no `initialize-flow`, e o journal para | UDF antiga, com `if(!Data_Valid_P())return 0;` no começo de `apb_record`. A corrigida tem `if(!reset && !Data_Valid_P())`. Apague a pasta `libapb` e rode o `iniciar.jou` de novo num Fluent novo |
 | `File "P0_fumaca_inicial.cas.gz" not found!` no `etapa1.jou` | O `iniciar.jou` não chegou ao fim. Resolva o erro dele primeiro |

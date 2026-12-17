@@ -33,38 +33,38 @@ END
 LIBRARY:
   CEL:
     EXPRESSIONS:
-      APB_gelo_x = (Temperature - 273.05 [K]) / (0.2 [K])
-      APB_fliq = if(APB_gelo_x <= 0, 0, if(APB_gelo_x < 0.05, APB_gelo_x^2 / 0.095, if(APB_gelo_x <= 0.95, (APB_gelo_x - 0.025) / 0.95, if(APB_gelo_x < 1, 1 - (1 - APB_gelo_x)^2 / 0.095, 1))))
-      APB_Tin = massFlowAve(Temperature)@top_port
-      APB_Tout = massFlowAve(Temperature)@bottom_port
-      APB_TA = volumeAve(Temperature)@fluid_a
-      APB_TB = volumeAve(Temperature)@fluid_b
-      APB_TC = volumeAve(Temperature)@fluid_c
-      APB_TA_sensor = (probe(Temperature)@sensor_a_sup + probe(Temperature)@sensor_a_inf)/2
-      APB_TB_sensor = (probe(Temperature)@sensor_b_sup + probe(Temperature)@sensor_b_inf)/2
-      APB_TC_sensor = (probe(Temperature)@sensor_c_sup + probe(Temperature)@sensor_c_inf)/2
-      APB_Qi = areaInt(Wall Heat Flux)@wi
-      APB_Qext = areaInt(Wall Heat Flux)@ext_manta
+      apbGeloX = (Temperature - 273.05 [K]) / (0.2 [K])
+      apbFliq = if(apbGeloX <= 0, 0, if(apbGeloX < 0.05, apbGeloX^2 / 0.095, if(apbGeloX <= 0.95, (apbGeloX - 0.025) / 0.95, if(apbGeloX < 1, 1 - (1 - apbGeloX)^2 / 0.095, 1))))
+      apbTin = massFlowAve(Temperature)@top_port
+      apbTout = massFlowAve(Temperature)@bottom_port
+      apbTA = volumeAve(Temperature)@fluid_a
+      apbTB = volumeAve(Temperature)@fluid_b
+      apbTC = volumeAve(Temperature)@fluid_c
+      apbTAsensor = (probe(Temperature)@sensor_a_sup + probe(Temperature)@sensor_a_inf)/2
+      apbTBsensor = (probe(Temperature)@sensor_b_sup + probe(Temperature)@sensor_b_inf)/2
+      apbTCsensor = (probe(Temperature)@sensor_c_sup + probe(Temperature)@sensor_c_inf)/2
+      apbQi = areaInt(Wall Heat Flux)@wi
+      apbQext = areaInt(Wall Heat Flux)@ext_manta
     END
   END
 END
 
 ! @campos = (
 ! ['t_s','Time',0],
-! ['Tin_C','APB_Tin',273.15], ['Tout_C','APB_Tout',273.15],
+! ['Tin_C','apbTin',273.15], ['Tout_C','apbTout',273.15],
 ! ['Tbulk_C','volumeAve(Temperature)@fluid_internal',273.15],
-! ['T_A_C','APB_TA',273.15], ['T_B_C','APB_TB',273.15], ['T_C_C','APB_TC',273.15],
-! ['fliq_A','volumeAve(APB_fliq)@fluid_a',0], ['fliq_B','volumeAve(APB_fliq)@fluid_b',0], ['fliq_C','volumeAve(APB_fliq)@fluid_c',0],
-! ['T_A_sensor_C','APB_TA_sensor',273.15], ['T_B_sensor_C','APB_TB_sensor',273.15], ['T_C_sensor_C','APB_TC_sensor',273.15],
+! ['T_A_C','apbTA',273.15], ['T_B_C','apbTB',273.15], ['T_C_C','apbTC',273.15],
+! ['fliq_A','volumeAve(apbFliq)@fluid_a',0], ['fliq_B','volumeAve(apbFliq)@fluid_b',0], ['fliq_C','volumeAve(apbFliq)@fluid_c',0],
+! ['T_A_sensor_C','apbTAsensor',273.15], ['T_B_sensor_C','apbTBsensor',273.15], ['T_C_sensor_C','apbTCsensor',273.15],
 ! ['T_A_sup_C','probe(Temperature)@sensor_a_sup',273.15], ['T_A_inf_C','probe(Temperature)@sensor_a_inf',273.15],
 ! ['T_B_sup_C','probe(Temperature)@sensor_b_sup',273.15], ['T_B_inf_C','probe(Temperature)@sensor_b_inf',273.15],
 ! ['T_C_sup_C','probe(Temperature)@sensor_c_sup',273.15], ['T_C_inf_C','probe(Temperature)@sensor_c_inf',273.15],
-! ['Tw_i_C','areaAve(Temperature)@wi',273.15], ['A_i_m2','area()@wi',0], ['Q_i_W','APB_Qi',0],
+! ['Tw_i_C','areaAve(Temperature)@wi',273.15], ['A_i_m2','area()@wi',0], ['Q_i_W','apbQi',0],
 ! ['Tair_C','volumeAve(Temperature)@air_cavity',273.15],
 ! ['T_csg1_C','volumeAve(Temperature)@csg1',273.15], ['T_csg2_C','volumeAve(Temperature)@csg2',273.15],
 ! ['T_csg3_C','volumeAve(Temperature)@csg3',273.15], ['T_csg4_C','volumeAve(Temperature)@csg4',273.15],
 ! ['T_flange_C','volumeAve(Temperature)@flange',273.15], ['T_manta_C','volumeAve(Temperature)@manta',273.15],
-! ['Tw_ext_C','areaAve(Temperature)@ext_manta',273.15], ['A_ext_m2','area()@ext_manta',0], ['Q_ext_W','APB_Qext',0],
+! ['Tw_ext_C','areaAve(Temperature)@ext_manta',273.15], ['A_ext_m2','area()@ext_manta',0], ['Q_ext_W','apbQext',0],
 ! ['Q_ext_flange_W','areaInt(Wall Heat Flux)@ext_flange',0],
 ! ['mdot_in_kg_s','massFlow()@top_port',0], ['mdot_out_kg_s','massFlow()@bottom_port',0]
 ! );

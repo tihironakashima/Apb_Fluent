@@ -15,6 +15,12 @@ Motivo: números, referências, resultados que justificam.
 Consequência: o que muda nos arquivos / o que fica pendente.
 ```
 
+## 2026-12-17 — CFD-Post: expressões CEL sem sublinhado
+Pacote: P0, P1, P4
+Decisão: nos seis `*_pos.cse`, as expressões `APB_...` viram `apb...` (`apbGeloX`, `apbFliq`, `apbTin`, `apbTout`, `apbTA/TB/TC`, `apbTAsensor/...`, `apbQi`, `apbQext`). As colunas do CSV de saída não mudam; `analisar.py` não é afetado.
+Motivo: o CFD-Post 15 recusou o `.cse` com `Invalid parameter name 'APB_gelo_x' ... must be named according to 'CEL' restrictions` (17/12/2026): nome de expressão CEL só aceita letras e números.
+Consequência: verificado só por leitura (nomes só com letras/dígitos; nenhuma referência antiga sobrando). Confirmação na próxima reprodução da sessão.
+
 ## 2026-12-16 — Correção de journal do P0/01 levada para P1/03–05 e P4/01–02
 Pacote: P1, P4
 Decisão: os `iniciar.jou` e `etapa*.jou` de P1/03–05 e P4/01–02 recebem a mesma correção do `P0/01`: `/file/confirm-overwrite? no` antes do `start-transcript` e depois de cada leitura de caso, e `ok` no `read-case` do caso real. Ordem dos comandos e física sem mudança.
