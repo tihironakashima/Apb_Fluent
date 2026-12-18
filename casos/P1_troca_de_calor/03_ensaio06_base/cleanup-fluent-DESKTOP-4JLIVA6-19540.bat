@@ -8,7 +8,7 @@ set REMOTE_SH="C:\PROGRA~1\ANSYSI~1\v150\fluent\\ntbin\\win64\\rsh.exe "
 set KILL_CMD="C:\PROGRA~1\ANSYSI~1\v150\fluent\\ntbin\\win64\\winkill.exe "
 
 echo Killing host process...
-if "%LOCALHOST%"=="DESKTOP-4JLIVA6" (%KILL_CMD% 5680) else (%REMOTE_SH% DESKTOP-4JLIVA6 %KILL_CMD% 5680)
+if "%LOCALHOST%"=="DESKTOP-4JLIVA6" (%KILL_CMD% 13908) else (%REMOTE_SH% DESKTOP-4JLIVA6 %KILL_CMD% 13908)
 echo Killing cortex process...
-if "%LOCALHOST%"=="DESKTOP-4JLIVA6" (%KILL_CMD% 14760) else (%REMOTE_SH% DESKTOP-4JLIVA6 %KILL_CMD% 14760)
-del /q "C:\\\\Users\\\\Tihiro\\\\Documents\\\\GitHub\\\\Apb_Fluent\\\\casos\\\\P1_troca_de_calor\\\\03_ensaio06_base\\\\cleanup-fluent-DESKTOP-4JLIVA6-14760.bat"
+if "%LOCALHOST%"=="DESKTOP-4JLIVA6" (%KILL_CMD% 19540) else (%REMOTE_SH% DESKTOP-4JLIVA6 %KILL_CMD% 19540)
+del /q "C:\\\\Users\\\\Tihiro\\\\Documents\\\\GitHub\\\\Apb_Fluent\\\\casos\\\\P1_troca_de_calor\\\\03_ensaio06_base\\\\cleanup-fluent-DESKTOP-4JLIVA6-19540.bat"
