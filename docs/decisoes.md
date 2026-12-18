@@ -15,6 +15,13 @@ Motivo: números, referências, resultados que justificam.
 Consequência: o que muda nos arquivos / o que fica pendente.
 ```
 
+## 2026-12-18 — Posição dos termopares e caminho de saída do CFD-Post (P1/03)
+Pacote: P1
+Decisão: no `P1/03` (`P1_ens06_pos.cse`), os seis pontos de sensor ficam no meio radial de cada anular e a 1/3 e 2/3 da altura do anular: x = 0,550 m (`sup`) e 0,650 m (`inf`); r = 0,034595 m (A), 0,066395 m (B), 0,106430 m (C). O `$saida` passa a ter caminho absoluto.
+Alternativas: posição provisória do v1 (15 mm das tampas, x = 0,465 e 0,735 m; R13).
+Motivo: posição informada pelo usuário em 18/12/2026; os limites dos anulares (x = 0,450..0,750 m) saem do `tools/inspecionar_cas.py` sobre `P1_ens06.cas`. Na 1ª reprodução da sessão (18/12/2026) o CSV saiu certo, mas em `C:\Users\Tihiro\`: com caminho relativo, o CFD-Post grava na pasta de trabalho dele.
+Consequência: R13 resolvido para o `P1/03`. Os outros `*_pos.cse` (P0/01, P1/04, P1/05, P4/01, P4/02) ainda têm a posição provisória e o caminho relativo. O CSV de 18/12 (sensores antigos) deve ser refeito.
+
 ## 2026-12-17 — CFD-Post: expressões CEL sem sublinhado
 Pacote: P0, P1, P4
 Decisão: nos seis `*_pos.cse`, as expressões `APB_...` viram `apb...` (`apbGeloX`, `apbFliq`, `apbTin`, `apbTout`, `apbTA/TB/TC`, `apbTAsensor/...`, `apbQi`, `apbQext`). As colunas do CSV de saída não mudam; `analisar.py` não é afetado.

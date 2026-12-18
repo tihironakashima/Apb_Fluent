@@ -1,33 +1,36 @@
 # CFD-Post 15: abra CAS + sequencia DAT, depois File > Session > Play Session.
-# Edite caminho de saida e as seis posicoes dos sensores ANTES da validacao.
-# Coordenadas abaixo sao PROVISORIAS, em m: X para baixo, Y radial.
+# Saida com caminho ABSOLUTO: com caminho relativo o CFD-Post grava na pasta
+# dele (ex.: C:\Users\<usuario>), nao na pasta do caso. Se mover a pasta, edite.
+# Sensores (informado pelo usuario em 18/12/2026): no meio radial de cada anular,
+# a 1/3 e 2/3 da altura do anular (x = 0,450..0,750 m -> x = 0,550 e 0,650 m).
+# Em m: X axial para baixo, Y radial. 'sup' = 1/3 (mais alto), 'inf' = 2/3.
 # A area/fluxo de modelos axisimetricos deve representar o cilindro de 360 graus.
-! $saida = 'P1_ens06_termico.csv';
+! $saida = 'C:/Users/Tihiro/Documents/GitHub/Apb_Fluent/casos/P1_troca_de_calor/03_ensaio06_base/P1_ens06_termico.csv';
 ! $todos_os_tempos = 1;
 
 POINT: sensor_a_sup
   Option = XYZ
-  Point = 0.465 [m], 0.034595 [m], 0 [m]
+  Point = 0.550 [m], 0.034595 [m], 0 [m]
 END
 POINT: sensor_a_inf
   Option = XYZ
-  Point = 0.735 [m], 0.034595 [m], 0 [m]
+  Point = 0.650 [m], 0.034595 [m], 0 [m]
 END
 POINT: sensor_b_sup
   Option = XYZ
-  Point = 0.465 [m], 0.066395 [m], 0 [m]
+  Point = 0.550 [m], 0.066395 [m], 0 [m]
 END
 POINT: sensor_b_inf
   Option = XYZ
-  Point = 0.735 [m], 0.066395 [m], 0 [m]
+  Point = 0.650 [m], 0.066395 [m], 0 [m]
 END
 POINT: sensor_c_sup
   Option = XYZ
-  Point = 0.465 [m], 0.1064275 [m], 0 [m]
+  Point = 0.550 [m], 0.106430 [m], 0 [m]
 END
 POINT: sensor_c_inf
   Option = XYZ
-  Point = 0.735 [m], 0.1064275 [m], 0 [m]
+  Point = 0.650 [m], 0.106430 [m], 0 [m]
 END
 
 LIBRARY:

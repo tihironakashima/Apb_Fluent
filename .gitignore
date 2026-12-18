@@ -36,3 +36,8 @@ casos/**/*.trn
 casos/**/comparar_fluidos.csv
 casos/**/comparar_fluidos.png
 /ensaio_*.csv
+casos/**/*_auto*.cas
+casos/**/*.png
+casos/**/*_analise.csv
+casos/**/*_metricas.csv
+casos/**/*_experimental.csv

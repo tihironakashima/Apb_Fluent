@@ -40,7 +40,7 @@ Até 30 iterações por passo. Os passos maiores nas etapas 2 e 3 são uma **hip
 
 ## Pós-processamento
 
-1. **CFD-Post** com esta pasta como Working Directory: File → Load Results → o último `.cas.gz` e os `.dat.gz` do autosave (`P1_ens06_auto...`), carregando a sequência de tempos. **Session → Play Session → `P1_ens06_pos.cse`**. Gera `P1_ens06_termico.csv` (inclui as médias do aço, do flange e da manta).
+1. **CFD-Post:** File → Load Results → `P1_ens06_t009648s.cas.gz`, carregando a sequência de tempos. Na 1ª reprodução (18/12/2026) a sequência teve 4 instantes: 0, 300, 1800 e 9648 s (os `.dat.gz` de fim de etapa). Os autosaves (`P1_ens06_auto-N-*.dat`, sem `.gz`) estão divididos em três `.cas` e não entraram. Para a série no tempo das médias dos anulares, use o `P1_ens06_monitor.csv`. Depois, **Session → Play Session → `P1_ens06_pos.cse`**. Gera `P1_ens06_termico.csv` **nesta pasta** (caminho absoluto no `$saida` do `.cse`; se mover a pasta, edite essa linha). Ele inclui as médias do aço, do flange e da manta. Antes de 18/12 o caminho era relativo e o CSV ia para `C:\Users\Tihiro\`; apague essa cópia, porque ela tem os sensores na posição antiga.
 2. Pressão por fora:
    ```text
    python ../../comum/pressao_por_fora.py P1_ens06_monitor.csv --ensaio 6 --pos P1_ens06_termico.csv
@@ -53,7 +53,7 @@ Até 30 iterações por passo. Os passos maiores nas etapas 2 e 3 são uma **hip
    | ΔT medido [°C] | 47,49 | 38,27 | 34,09 |
    | ΔP medido [bar] | 365,11 | 272,40 | 183,69 |
 
-   O ΔT do CFD é média volumétrica; o do ensaio é média de dois termopares. Para comparar com o ponto do termopar, use as colunas `T_X_sensor_C` do CSV do CFD-Post (posições provisórias, ver R13).
+   O ΔT do CFD é média volumétrica; o do ensaio é média de dois termopares. Para comparar com o ponto do termopar, use as colunas `T_X_sensor_C` do CSV do CFD-Post. Os termopares ficam no meio radial de cada anular, a 1/3 e 2/3 da altura do anular (x = 0,550 e 0,650 m; anular de 0,450 a 0,750 m; ver `docs/decisoes.md`, 18/12/2026).
 4. Comparação com a bancada. O ensaio 6 do TCC é o arquivo `Test_20_Temp_80_High_Flow__09_15_40.csv`, a partir de **2607 s** do arquivo (achado pelas temperaturas e pressões iniciais; no fim da janela, o ΔT bate em 0,05 °C e o ΔP em 0,3 bar com o TCC). Com os arquivos do LabVIEW numa pasta `<pasta>`:
    ```text
    python ../../comum/analisar.py P1_ens06_termico.csv --pressao P1_ens06_monitor.csv --experimental <pasta>\Test_20_Temp_80_High_Flow__09_15_40.csv --inicio 2607
